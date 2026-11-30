@@ -1,6 +1,5 @@
 import {useEffect, useState} from 'react';
 import {motion, AnimatePresence} from 'motion/react';
-import {BrandMark} from './BrandMark';
 
 interface PreloaderProps {
   onRevealStart: () => void;
@@ -57,12 +56,12 @@ export function Preloader({onRevealStart, onFinish}: PreloaderProps) {
               ? {opacity: 0, transition: {duration: 0.48, ease: [0.22, 1, 0.36, 1]}}
               : {opacity: 1}
           }
-          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#FFFBF1] px-6 ${
+          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#F4FBF7] px-6 ${
             exiting ? 'pointer-events-none' : ''
           }`}
           style={{
             backgroundImage:
-              'radial-gradient(ellipse 82% 46% at 50% -4%, rgba(255, 184, 0, 0.28) 0%, rgba(255, 214, 92, 0.12) 42%, rgba(255, 251, 241, 0) 74%)',
+              'radial-gradient(ellipse 82% 46% at 50% -4%, rgba(16, 185, 129, 0.25) 0%, rgba(52, 211, 153, 0.1) 44%, rgba(244, 251, 247, 0) 76%)',
           }}
         >
           <motion.div
@@ -78,19 +77,22 @@ export function Preloader({onRevealStart, onFinish}: PreloaderProps) {
             }
             className="relative flex flex-col items-center justify-center text-center select-none"
           >
-            {/* Playful floating chapter badge popping alongside the stack */}
+            {/* Playful floating official chapter logo pill popping alongside the stack */}
             <motion.div
               initial={{opacity: 0, scale: 0.4, rotate: -18}}
-              animate={{opacity: 1, scale: 1, rotate: -10}}
+              animate={{opacity: 1, scale: 1, rotate: -8}}
               transition={{...SPRING_POP, delay: 0.62}}
-              className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#1A1200] bg-[#FFB800] px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#1A1200] shadow-md sm:text-xs"
+              className="mb-4 inline-flex items-center justify-center rounded-2xl border-2 border-[#071F15] bg-[#10B981] px-4 py-2 shadow-md"
             >
-              <BrandMark size={18} />
-              <span>IEEE EMBS IIT</span>
+              <img
+                src="/logos/IEEE_EMBS_BLACK_TRANSPARENT.png"
+                alt="IEEE EMBS IIT"
+                className="h-6 w-auto object-contain sm:h-7"
+              />
             </motion.div>
 
             {/* Stacked chunky rounded wordmark echoing Locket's "BEST / FRIENDS / FIRST" */}
-            <div className="flex flex-col items-center font-black uppercase tracking-[-0.035em] text-[#1A1200]">
+            <div className="flex flex-col items-center font-black uppercase tracking-[-0.035em] text-[#071F15]">
               <motion.span
                 initial={{opacity: 0, scale: 0.52, y: 18, rotate: -8}}
                 animate={{opacity: 1, scale: 1, y: 0, rotate: -3.5}}

@@ -352,22 +352,22 @@ export default function App() {
                   transition={{duration: 0.6, ease: [0.22, 1, 0.36, 1]}}
                   className="flex flex-col justify-center lg:col-span-6"
                 >
-                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#047857]">
                     About 60 Seconds of Science
                   </p>
-                  <h2 className="mt-2.5 text-[32px] font-black leading-[1.08] tracking-tight text-[#1A1200] text-balance sm:text-[40px]">
+                  <h2 className="mt-2.5 text-[32px] font-black leading-[1.08] tracking-tight text-[#071F15] text-balance sm:text-[40px]">
                     Real student builds deserve more than a quiet grading folder.
                   </h2>
-                  <p className="mt-4 text-[16px] font-medium leading-relaxed text-[#1A1200]/65">
+                  <p className="mt-4 text-[16px] font-medium leading-relaxed text-[#071F15]/68">
                     Every semester at IIT, ATP and DSGP teams build biosensors, clinical
                     AI tools, wearables, and software prototypes that solve genuine
-                    problems. <strong className="font-extrabold text-[#1A1200]">IEEE EMBS IIT</strong>{' '}
-                    launched <strong className="font-extrabold text-[#1A1200]">60 Seconds of Science</strong>{' '}
+                    problems. <strong className="font-extrabold text-[#071F15]">IEEE EMBS IIT</strong>{' '}
+                    launched <strong className="font-extrabold text-[#071F15]">60 Seconds of Science</strong>{' '}
                     to put your team in front of the camera and introduce your work to the
                     entire campus, alumni, and industry community.
                   </p>
 
-                  <ul className="mt-6 space-y-3 text-[15px] font-semibold text-[#1A1200]/80">
+                  <ul className="mt-6 space-y-3 text-[15px] font-semibold text-[#071F15]/82">
                     {[
                       'Zero filming stress — our crew brings lighting, lapel mics, and framing.',
                       'Optional co-authored Instagram & LinkedIn collaboration posts.',
@@ -375,7 +375,7 @@ export default function App() {
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#E5A400]"
+                          className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -400,9 +400,9 @@ export default function App() {
                         className="h-full w-full min-h-[280px] object-cover"
                       />
                     </div>
-                    <div className="flex items-center justify-between px-3 pt-4 pb-1 text-xs font-bold text-[#1A1200]/60">
+                    <div className="flex items-center justify-between px-3 pt-4 pb-1 text-xs font-bold text-[#071F15]/60">
                       <span>Campus studio capture · Lighting &amp; audio included</span>
-                      <span className="rounded-full bg-[#FFB800]/20 px-3 py-1 text-[#9A6800]">
+                      <span className="rounded-full bg-[#10B981]/18 px-3 py-1 text-[#047857]">
                         60S REEL
                       </span>
                     </div>
@@ -423,10 +423,10 @@ export default function App() {
                 transition={{duration: 0.55, ease: [0.22, 1, 0.36, 1]}}
                 className="text-center max-w-2xl mx-auto"
               >
-                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#047857]">
                   How It Works
                 </p>
-                <h2 className="mt-2 text-[30px] font-black tracking-tight text-[#1A1200] sm:text-[38px]">
+                <h2 className="mt-2 text-[30px] font-black tracking-tight text-[#071F15] sm:text-[38px]">
                   Four easy steps to your 60-second spotlight.
                 </h2>
               </motion.div>
@@ -445,13 +445,13 @@ export default function App() {
                     }}
                     className="sunny-glass-card rounded-[32px] p-6"
                   >
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB800] font-mono text-xs font-extrabold text-[#1A1200]">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#10B981] font-mono text-xs font-extrabold text-[#071F15]">
                       {step.num}
                     </span>
-                    <h3 className="mt-4 text-[18px] font-extrabold text-[#1A1200]">
+                    <h3 className="mt-4 text-[18px] font-extrabold text-[#071F15]">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#1A1200]/60">
+                    <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#071F15]/60">
                       {step.body}
                     </p>
                   </motion.div>
@@ -468,14 +468,14 @@ export default function App() {
               >
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#047857]">
                       Published Spotlight Reels
                     </p>
-                    <h2 className="mt-1.5 text-[32px] font-black tracking-tight text-[#1A1200] sm:text-[38px]">
+                    <h2 className="mt-1.5 text-[32px] font-black tracking-tight text-[#071F15] sm:text-[38px]">
                       Featured Archive
                     </h2>
                   </div>
-                  <span className="rounded-full bg-[#FFB800]/18 px-4 py-1.5 text-xs font-extrabold text-[#9A6800] tabular-nums">
+                  <span className="rounded-full bg-[#10B981]/18 px-4 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums">
                     {featuredSubmissions.length} featured{' '}
                     {featuredSubmissions.length === 1 ? 'project' : 'projects'}
                   </span>
@@ -483,10 +483,10 @@ export default function App() {
 
                 {featuredSubmissions.length === 0 ? (
                   <div className="sunny-card mt-8 p-10 text-center">
-                    <p className="text-[20px] font-extrabold text-[#1A1200]">
+                    <p className="text-[20px] font-extrabold text-[#071F15]">
                       First season reels are filming now
                     </p>
-                    <p className="mx-auto mt-2 max-w-md text-[15px] font-medium text-[#1A1200]/60">
+                    <p className="mx-auto mt-2 max-w-md text-[15px] font-medium text-[#071F15]/60">
                       Once teams finish filming and reels are marked Featured in the Admin
                       Portal, they will appear right here.
                     </p>
@@ -505,23 +505,23 @@ export default function App() {
                         className="sunny-card feature-card-hover flex flex-col justify-between p-7 text-left cursor-pointer"
                       >
                         <div>
-                          <div className="flex items-center justify-between font-mono text-xs font-bold text-[#B57A00]">
+                          <div className="flex items-center justify-between font-mono text-xs font-bold text-[#047857]">
                             <span>{item.dossierCode}</span>
-                            <span className="rounded-full bg-[#1A1200] px-2.5 py-0.5 text-[10px] text-[#FFB800]">
+                            <span className="rounded-full bg-[#071F15] px-2.5 py-0.5 text-[10px] text-[#34D399]">
                               {item.track}
                             </span>
                           </div>
-                          <h3 className="mt-3 text-[21px] font-black text-[#1A1200]">
+                          <h3 className="mt-3 text-[21px] font-black text-[#071F15]">
                             {item.projectName}
                           </h3>
-                          <p className="mt-1 text-xs font-bold text-[#1A1200]/55">
+                          <p className="mt-1 text-xs font-bold text-[#071F15]/55">
                             {item.teamName}
                           </p>
-                          <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#1A1200]/65">
+                          <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#071F15]/65">
                             {item.avenueGoal}
                           </p>
                         </div>
-                        <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1A1200]">
+                        <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#071F15]">
                           <span>Inspect Dossier</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
@@ -542,19 +542,19 @@ export default function App() {
                   transition={{duration: 0.55, ease: [0.22, 1, 0.36, 1]}}
                   className="lg:col-span-4 lg:sticky lg:top-24 space-y-4"
                 >
-                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#047857]">
                     Team Registration
                   </p>
-                  <h2 className="text-[32px] font-black leading-[1.08] tracking-tight text-[#1A1200] text-balance">
+                  <h2 className="text-[32px] font-black leading-[1.08] tracking-tight text-[#071F15] text-balance">
                     Ready for your 60 seconds?
                   </h2>
-                  <p className="text-[15px] font-medium leading-relaxed text-[#1A1200]/60">
+                  <p className="text-[15px] font-medium leading-relaxed text-[#071F15]/60">
                     Submitting takes less than two minutes. Drop your team info, on-camera
                     speaker(s), and what your project solves.
                   </p>
 
-                  <div className="sunny-card rounded-[28px] p-5 space-y-2.5 text-[13.5px] font-semibold leading-relaxed text-[#1A1200]/70">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#B57A00]">
+                  <div className="sunny-card rounded-[28px] p-5 space-y-2.5 text-[13.5px] font-semibold leading-relaxed text-[#071F15]/70">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
                       Quick Checklist
                     </p>
                     <p>• Open to all current IIT ATP and DSGP teams.</p>
@@ -589,28 +589,28 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-project-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1200]/35 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#071F15]/35 p-4 backdrop-blur-md"
             onClick={() => setPreviewItem(null)}
           >
             <motion.div
               initial={{opacity: 0, scale: 0.94, y: 12}}
               animate={{opacity: 1, scale: 1, y: 0}}
               transition={{duration: 0.28, ease: [0.22, 1, 0.36, 1]}}
-              className="sunny-glass-card w-full max-w-xl rounded-[36px] bg-[#FFFBF1]/95 p-7 sm:p-9 space-y-5"
+              className="sunny-glass-card w-full max-w-xl rounded-[36px] bg-[#F4FBF7]/95 p-7 sm:p-9 space-y-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between gap-4 border-b border-[#1A1200]/10 pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[#071F15]/10 pb-4">
                 <div>
-                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#B57A00]">
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#047857]">
                     {previewItem.dossierCode} · {previewItem.track}
                   </p>
                   <h3
                     id="modal-project-title"
-                    className="mt-1 text-[26px] font-black text-[#1A1200]"
+                    className="mt-1 text-[26px] font-black text-[#071F15]"
                   >
                     {previewItem.projectName}
                   </h3>
-                  <p className="mt-0.5 text-sm font-bold text-[#1A1200]/60">
+                  <p className="mt-0.5 text-sm font-bold text-[#071F15]/60">
                     Team: {previewItem.teamName}
                   </p>
                 </div>
@@ -618,33 +618,33 @@ export default function App() {
                   type="button"
                   aria-label="Close dossier preview"
                   onClick={() => setPreviewItem(null)}
-                  className="rounded-full bg-[#1A1200]/10 p-2 text-[#1A1200] hover:bg-[#FFB800] cursor-pointer"
+                  className="rounded-full bg-[#071F15]/10 p-2 text-[#071F15] hover:bg-[#10B981] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/45">
                   Avenue &amp; Project Goal
                 </p>
-                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-[#1A1200]/80">
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-[#071F15]/80">
                   {previewItem.avenueGoal}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 border-t border-[#1A1200]/10 pt-4 text-sm">
+              <div className="grid grid-cols-2 gap-4 border-t border-[#071F15]/10 pt-4 text-sm">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/45">
                     On-Camera Speaker(s)
                   </p>
-                  <p className="mt-1 font-bold text-[#1A1200]">{previewItem.speakers}</p>
+                  <p className="mt-1 font-bold text-[#071F15]">{previewItem.speakers}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/45">
                     Publication Format
                   </p>
-                  <p className="mt-1 font-bold text-[#1A1200]">
+                  <p className="mt-1 font-bold text-[#071F15]">
                     {previewItem.collaboration}
                   </p>
                 </div>
@@ -652,13 +652,13 @@ export default function App() {
 
               {(sanitizeExternalUrl(previewItem.instagram) ||
                 sanitizeExternalUrl(previewItem.linkedin)) && (
-                <div className="flex flex-wrap gap-4 border-t border-[#1A1200]/10 pt-4 text-xs font-extrabold">
+                <div className="flex flex-wrap gap-4 border-t border-[#071F15]/10 pt-4 text-xs font-extrabold">
                   {sanitizeExternalUrl(previewItem.instagram) && (
                     <a
                       href={sanitizeExternalUrl(previewItem.instagram)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#B57A00] hover:text-[#1A1200]"
+                      className="inline-flex items-center gap-1 text-[#047857] hover:text-[#071F15]"
                     >
                       <span>Instagram</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -669,7 +669,7 @@ export default function App() {
                       href={sanitizeExternalUrl(previewItem.linkedin)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#B57A00] hover:text-[#1A1200]"
+                      className="inline-flex items-center gap-1 text-[#047857] hover:text-[#071F15]"
                     >
                       <span>LinkedIn</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -681,19 +681,25 @@ export default function App() {
           </div>
         )}
 
-        {/* SECTION 3: FOOTER + GIANT CROPPED FADED PALE-GOLD WORDMARK */}
-        <footer className="relative overflow-hidden border-t border-[#1A1200]/8 pt-16">
+        {/* SECTION 3: FOOTER + GIANT CROPPED FADED PALE-EMERALD WORDMARK */}
+        <footer className="relative overflow-hidden border-t border-[#071F15]/8 pt-16">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-              {/* Left: Logo Lockup + Social Icons + Copyright */}
+              {/* Left: Official Logo Lockup + Social Icons + Copyright */}
               <div className="md:col-span-5 space-y-4">
-                <div className="inline-flex items-center gap-3">
-                  <BrandMark size={38} />
-                  <span className="text-[20px] font-black tracking-tight text-[#1A1200]">
-                    IEEE EMBS IIT
-                  </span>
-                </div>
-                <p className="max-w-xs text-[14px] font-medium leading-relaxed text-[#1A1200]/55">
+                <a
+                  href="https://embs.iit.ac.lk/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center transition-opacity hover:opacity-80"
+                >
+                  <img
+                    src="/logos/IEEE_EMBS_WIDE_BLACK_TRANSPARENT.png"
+                    alt="IEEE EMBS Student Branch Chapter at Informatics Institute of Technology"
+                    className="h-10 w-auto object-contain sm:h-11"
+                  />
+                </a>
+                <p className="max-w-xs text-[14px] font-medium leading-relaxed text-[#071F15]/58">
                   60 Seconds of Science — spotlighting student biomedical, applied tech,
                   and data science builds across IIT.
                 </p>
@@ -702,7 +708,7 @@ export default function App() {
                   {[
                     {
                       label: 'Instagram',
-                      href: 'https://instagram.com',
+                      href: 'https://instagram.com/ieeeembs_iit',
                       icon: (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -713,7 +719,7 @@ export default function App() {
                     },
                     {
                       label: 'LinkedIn',
-                      href: 'https://linkedin.com',
+                      href: 'https://www.linkedin.com/in/ieeeembsiit/',
                       icon: (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
@@ -724,11 +730,20 @@ export default function App() {
                     },
                     {
                       label: 'YouTube',
-                      href: 'https://youtube.com',
+                      href: 'https://www.youtube.com/@ieeeembs_iit',
                       icon: (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <rect x="2.5" y="5" width="19" height="14" rx="4" />
                           <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      label: 'TikTok',
+                      href: 'https://tiktok.com/@ieeeembs_iit',
+                      icon: (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
                         </svg>
                       ),
                     },
@@ -739,14 +754,14 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`IEEE EMBS IIT on ${soc.label}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1A1200]/8 text-[#1A1200]/75 transition-colors hover:bg-[#FFB800] hover:text-[#1A1200]"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#071F15]/8 text-[#071F15]/75 transition-colors hover:bg-[#10B981] hover:text-[#071F15]"
                     >
                       {soc.icon}
                     </a>
                   ))}
                 </div>
 
-                <p className="pt-2 text-[13px] font-semibold text-[#1A1200]/42">
+                <p className="pt-2 text-[13px] font-semibold text-[#071F15]/44">
                   © 2026 IEEE EMBS Student Branch Chapter · IIT
                 </p>
               </div>
@@ -754,27 +769,27 @@ export default function App() {
               {/* Three Link Columns */}
               <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
                 <div>
-                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Program</h3>
-                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                  <h3 className="text-[14px] font-extrabold text-[#071F15]">Program</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#071F15]/58">
                     <li>
-                      <a href="#about" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#about" className="hover:text-[#071F15] transition-colors">
                         About Series
                       </a>
                     </li>
                     <li>
-                      <a href="#tracks" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#tracks" className="hover:text-[#071F15] transition-colors">
                         ATP Track
                       </a>
                     </li>
                     <li>
-                      <a href="#tracks" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#tracks" className="hover:text-[#071F15] transition-colors">
                         DSGP Track
                       </a>
                     </li>
                     <li>
                       <a
-                        href="#how-it-works"
-                        className="hover:text-[#1A1200] transition-colors"
+                        href="/#how-it-works"
+                        className="hover:text-[#071F15] transition-colors"
                       >
                         How It Works
                       </a>
@@ -783,21 +798,21 @@ export default function App() {
                 </div>
 
                 <div>
-                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Participate</h3>
-                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                  <h3 className="text-[14px] font-extrabold text-[#071F15]">Participate</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#071F15]/58">
                     <li>
-                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#submit" className="hover:text-[#071F15] transition-colors">
                         Submit Dossier
                       </a>
                     </li>
                     <li>
-                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#submit" className="hover:text-[#071F15] transition-colors">
                         Media Collabs
                       </a>
                     </li>
                     {settings.showFeaturedArchive && (
                       <li>
-                        <a href="#archive" className="hover:text-[#1A1200] transition-colors">
+                        <a href="/#archive" className="hover:text-[#071F15] transition-colors">
                           Featured Archive
                         </a>
                       </li>
@@ -806,24 +821,35 @@ export default function App() {
                 </div>
 
                 <div>
-                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Chapter</h3>
-                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                  <h3 className="text-[14px] font-extrabold text-[#071F15]">Chapter</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#071F15]/58">
                     <li>
                       <a
-                        href="#top"
-                        onClick={() => handleReturnPublic()}
-                        className="hover:text-[#1A1200] transition-colors"
+                        href="https://embs.iit.ac.lk/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#071F15] transition-colors"
                       >
-                        IEEE EMBS IIT
+                        Official Website
                       </a>
                     </li>
                     <li>
-                      <a href="#about" className="hover:text-[#1A1200] transition-colors">
+                      <a
+                        href="https://linktr.ee/ieeeembsiit"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#071F15] transition-colors"
+                      >
+                        Linktree Hub
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/#about" className="hover:text-[#071F15] transition-colors">
                         Campus Studio
                       </a>
                     </li>
                     <li>
-                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                      <a href="/#submit" className="hover:text-[#071F15] transition-colors">
                         Team Registration
                       </a>
                     </li>

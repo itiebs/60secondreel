@@ -94,13 +94,13 @@ export function PitchForm({
   if (!settings.intakeOpen && !ticket) {
     return (
       <div className="sunny-glass-card rounded-[40px] p-8 sm:p-11 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#FFB800]/20 text-[#9A6800]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#10B981]/20 text-[#047857]">
           <Lock className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h3 className="text-[24px] font-extrabold text-[#1A1200]">
+        <h3 className="text-[24px] font-extrabold text-[#071F15]">
           Submissions Are Currently Paused
         </h3>
-        <p className="mx-auto mt-3 max-w-md text-[15px] font-medium leading-relaxed text-[#1A1200]/60">
+        <p className="mx-auto mt-3 max-w-md text-[15px] font-medium leading-relaxed text-[#071F15]/60">
           IEEE EMBS IIT has temporarily paused intake for the current 60 Seconds of Science
           filming cycle. Check back soon or reach out to the chapter committee for the next
           slot.
@@ -119,53 +119,53 @@ export function PitchForm({
         data-testid="submission-ticket"
         aria-live="polite"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1200]/10 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#071F15]/10 pb-5">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#B57A00]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
               Dossier Registered · {ticket.dossierCode}
             </p>
-            <h3 className="mt-1 text-[26px] sm:text-[32px] font-black tracking-tight text-[#1A1200]">
+            <h3 className="mt-1 text-[26px] sm:text-[32px] font-black tracking-tight text-[#071F15]">
               {ticket.projectName}
             </h3>
           </div>
-          <span className="rounded-full bg-[#FFB800] px-4 py-1.5 font-mono text-xs font-extrabold text-[#1A1200]">
+          <span className="rounded-full bg-[#10B981] px-4 py-1.5 font-mono text-xs font-extrabold text-[#071F15]">
             {ticket.track}
           </span>
         </div>
 
-        <p className="mt-5 text-[15px] font-medium leading-relaxed text-[#1A1200]/65">
+        <p className="mt-5 text-[15px] font-medium leading-relaxed text-[#071F15]/65">
           Your pitch is now logged with IEEE EMBS IIT
           {isConnectedToSheets ? ' and synced straight to the chapter Google Sheet.' : '.'}{' '}
           Our media team will reach out via WhatsApp or email to confirm your 15-minute
           campus shoot slot.
         </p>
 
-        <dl className="mt-6 grid grid-cols-1 gap-4 border-y border-[#1A1200]/10 py-5 sm:grid-cols-2">
+        <dl className="mt-6 grid grid-cols-1 gap-4 border-y border-[#071F15]/10 py-5 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wider text-[#1A1200]/45">
+            <dt className="text-xs font-bold uppercase tracking-wider text-[#071F15]/45">
               Team Name
             </dt>
-            <dd className="mt-1 text-[15px] font-bold text-[#1A1200]">{ticket.teamName}</dd>
+            <dd className="mt-1 text-[15px] font-bold text-[#071F15]">{ticket.teamName}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wider text-[#1A1200]/45">
+            <dt className="text-xs font-bold uppercase tracking-wider text-[#071F15]/45">
               Primary Contact
             </dt>
-            <dd className="mt-1 text-[15px] font-bold text-[#1A1200]">
+            <dd className="mt-1 text-[15px] font-bold text-[#071F15]">
               {ticket.contactName} · {ticket.contactWhatsapp}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wider text-[#1A1200]/45">
+            <dt className="text-xs font-bold uppercase tracking-wider text-[#071F15]/45">
               On-Camera Speaker(s)
             </dt>
-            <dd className="mt-1 text-[15px] font-bold text-[#1A1200]">{ticket.speakers}</dd>
+            <dd className="mt-1 text-[15px] font-bold text-[#071F15]">{ticket.speakers}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase tracking-wider text-[#1A1200]/45">
+            <dt className="text-xs font-bold uppercase tracking-wider text-[#071F15]/45">
               Media Collaboration
             </dt>
-            <dd className="mt-1 text-[15px] font-bold text-[#1A1200]">
+            <dd className="mt-1 text-[15px] font-bold text-[#071F15]">
               {ticket.collaboration}
             </dd>
           </div>
@@ -175,7 +175,7 @@ export function PitchForm({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-2 rounded-[19px] bg-[#1A1200]/10 px-5 py-3 text-[14px] font-bold text-[#1A1200] transition-colors hover:bg-[#FFB800] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-[19px] bg-[#071F15]/10 px-5 py-3 text-[14px] font-bold text-[#071F15] transition-colors hover:bg-[#10B981] cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Submit Another Project</span>
@@ -191,14 +191,14 @@ export function PitchForm({
       noValidate
       className="sunny-glass-card rounded-[40px] p-7 sm:p-10 space-y-6"
     >
-      <div className="border-b border-[#1A1200]/10 pb-5">
-        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#B57A00]">
+      <div className="border-b border-[#071F15]/10 pb-5">
+        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#047857]">
           Reel Intake · Open to ATP &amp; DSGP Teams
         </p>
-        <h3 className="mt-1.5 text-[26px] sm:text-[30px] font-black tracking-tight text-[#1A1200]">
+        <h3 className="mt-1.5 text-[26px] sm:text-[30px] font-black tracking-tight text-[#071F15]">
           Register Your Project Dossier
         </h3>
-        <p className="mt-1.5 text-[15px] font-medium text-[#1A1200]/60 leading-relaxed">
+        <p className="mt-1.5 text-[15px] font-medium text-[#071F15]/60 leading-relaxed">
           Tell us about your team and build so our crew can schedule your 15-minute campus
           shoot.
         </p>
@@ -216,8 +216,8 @@ export function PitchForm({
       {/* 1. Project Track + 2. Team Name */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-12">
         <fieldset className="sm:col-span-5">
-          <legend className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75">
-            Project Track <span className="text-[#C78500]">*</span>
+          <legend className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75">
+            Project Track <span className="text-[#059669]">*</span>
           </legend>
           <div role="radiogroup" aria-label="Project Track" className="grid grid-cols-2 gap-2.5">
             {(['ATP', 'DSGP'] as const).map((option) => {
@@ -232,10 +232,10 @@ export function PitchForm({
                   onClick={() => updateField('track', option)}
                   className={`min-h-[46px] rounded-[19px] border-2 px-3 py-2 text-[14px] font-extrabold tracking-wide transition-all cursor-pointer ${
                     selected
-                      ? 'border-[#1A1200] bg-[#FFB800] text-[#1A1200] shadow-sm'
+                      ? 'border-[#071F15] bg-[#10B981] text-[#071F15] shadow-sm'
                       : errors.track
-                        ? 'border-red-500 bg-white/80 text-[#1A1200]'
-                        : 'border-[#1A1200]/12 bg-white/75 text-[#1A1200]/70 hover:border-[#1A1200]/30 hover:text-[#1A1200]'
+                        ? 'border-red-500 bg-white/80 text-[#071F15]'
+                        : 'border-[#071F15]/12 bg-white/75 text-[#071F15]/70 hover:border-[#071F15]/30 hover:text-[#071F15]'
                   }`}
                 >
                   {option}
@@ -253,9 +253,9 @@ export function PitchForm({
         <div className="sm:col-span-7">
           <label
             htmlFor="field-teamName"
-            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
           >
-            Team Name <span className="text-[#C78500]">*</span>
+            Team Name <span className="text-[#059669]">*</span>
           </label>
           <input
             id="field-teamName"
@@ -281,9 +281,9 @@ export function PitchForm({
         <div>
           <label
             htmlFor="field-projectName"
-            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
           >
-            Project Name <span className="text-[#C78500]">*</span>
+            Project Name <span className="text-[#059669]">*</span>
           </label>
           <input
             id="field-projectName"
@@ -306,9 +306,9 @@ export function PitchForm({
         <div>
           <label
             htmlFor="field-speakers"
-            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+            className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
           >
-            On-Camera Speaker(s) <span className="text-[#C78500]">*</span>
+            On-Camera Speaker(s) <span className="text-[#059669]">*</span>
           </label>
           <input
             id="field-speakers"
@@ -331,8 +331,8 @@ export function PitchForm({
 
       {/* 4. Primary Contact Person (3-part row) */}
       <fieldset>
-        <legend className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75">
-          Primary Contact Person <span className="text-[#C78500]">*</span>
+        <legend className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75">
+          Primary Contact Person <span className="text-[#059669]">*</span>
         </legend>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <div>
@@ -409,11 +409,11 @@ export function PitchForm({
           <div className="mb-2 flex items-baseline justify-between">
             <label
               htmlFor="field-instagram"
-              className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+              className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
             >
               Instagram Link
             </label>
-            <span className="text-xs font-semibold text-[#1A1200]/45">Optional</span>
+            <span className="text-xs font-semibold text-[#071F15]/45">Optional</span>
           </div>
           <input
             id="field-instagram"
@@ -437,11 +437,11 @@ export function PitchForm({
           <div className="mb-2 flex items-baseline justify-between">
             <label
               htmlFor="field-linkedin"
-              className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+              className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
             >
               LinkedIn Link
             </label>
-            <span className="text-xs font-semibold text-[#1A1200]/45">Optional</span>
+            <span className="text-xs font-semibold text-[#071F15]/45">Optional</span>
           </div>
           <input
             id="field-linkedin"
@@ -466,9 +466,9 @@ export function PitchForm({
       <div>
         <label
           htmlFor="field-avenueGoal"
-          className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+          className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
         >
-          Avenue &amp; Project Goal <span className="text-[#C78500]">*</span>
+          Avenue &amp; Project Goal <span className="text-[#059669]">*</span>
         </label>
         <textarea
           id="field-avenueGoal"
@@ -490,9 +490,9 @@ export function PitchForm({
 
       {/* 8. Media Collaboration */}
       <fieldset>
-        <legend className="mb-2.5 block text-[15px] font-bold text-[#1A1200]">
+        <legend className="mb-2.5 block text-[15px] font-bold text-[#071F15]">
           Would you like to publish this as a collaboration with IEEE EMBS IIT media
-          channels? <span className="text-[#C78500]">*</span>
+          channels? <span className="text-[#059669]">*</span>
         </legend>
         <div
           role="radiogroup"
@@ -511,10 +511,10 @@ export function PitchForm({
                 onClick={() => updateField('collaboration', option)}
                 className={`min-h-[46px] rounded-[19px] border-2 px-4 py-2.5 text-[14px] font-extrabold transition-all cursor-pointer ${
                   selected
-                    ? 'border-[#1A1200] bg-[#FFB800] text-[#1A1200] shadow-sm'
+                    ? 'border-[#071F15] bg-[#10B981] text-[#071F15] shadow-sm'
                     : errors.collaboration
-                      ? 'border-red-500 bg-white/80 text-[#1A1200]'
-                      : 'border-[#1A1200]/12 bg-white/75 text-[#1A1200]/70 hover:border-[#1A1200]/30 hover:text-[#1A1200]'
+                      ? 'border-red-500 bg-white/80 text-[#071F15]'
+                      : 'border-[#071F15]/12 bg-white/75 text-[#071F15]/70 hover:border-[#071F15]/30 hover:text-[#071F15]'
                 }`}
               >
                 {option}
@@ -535,10 +535,10 @@ export function PitchForm({
           htmlFor="field-consent"
           className={`flex cursor-pointer items-start gap-3.5 rounded-[22px] border-2 p-4 transition-colors ${
             form.consent
-              ? 'border-[#FFB800] bg-[#FFB800]/12'
+              ? 'border-[#10B981] bg-[#10B981]/12'
               : errors.consent
                 ? 'border-red-500 bg-red-50/70'
-                : 'border-[#1A1200]/10 bg-white/65 hover:border-[#1A1200]/22'
+                : 'border-[#071F15]/10 bg-white/65 hover:border-[#071F15]/22'
           }`}
         >
           <input
@@ -552,16 +552,16 @@ export function PitchForm({
             aria-hidden="true"
             className={`mt-0.5 flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-[7px] border-2 transition-colors ${
               form.consent
-                ? 'border-[#1A1200] bg-[#FFB800] text-[#1A1200]'
-                : 'border-[#1A1200]/35 bg-white text-transparent'
+                ? 'border-[#071F15] bg-[#10B981] text-[#071F15]'
+                : 'border-[#071F15]/35 bg-white text-transparent'
             }`}
           >
             <Check className="h-3.5 w-3.5 stroke-[3]" />
           </span>
-          <span className="text-[14px] font-semibold leading-relaxed text-[#1A1200]/85">
+          <span className="text-[14px] font-semibold leading-relaxed text-[#071F15]/85">
             I confirm that our team gives IEEE EMBS IIT consent to advertise our
             project/product and post promotional content about it across official channels.{' '}
-            <span className="text-[#C78500]">*</span>
+            <span className="text-[#059669]">*</span>
           </span>
         </label>
         {errors.consent && (
@@ -576,7 +576,7 @@ export function PitchForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-[19px] bg-[#1A1200] px-6 py-3.5 text-[15px] font-extrabold text-[#FFFBF1] shadow-[0_14px_30px_-12px_rgba(26,18,0,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#FFB800] hover:text-[#1A1200] disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
+          className="inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-[19px] bg-[#071F15] px-6 py-3.5 text-[15px] font-extrabold text-[#F4FBF7] shadow-[0_14px_30px_-12px_rgba(7,31,21,0.42)] transition-all hover:-translate-y-0.5 hover:bg-[#10B981] hover:text-[#071F15] disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10B981]"
         >
           {submitting ? (
             <>

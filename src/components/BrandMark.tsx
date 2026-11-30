@@ -4,7 +4,7 @@ interface BrandMarkProps {
 }
 
 /**
- * Golden iOS squircle (~22% radius) with a crisp white-outlined heart + ECG pulse inside.
+ * Emerald iOS squircle (~22% radius) with a crisp white-outlined heart + ECG pulse inside.
  */
 export function BrandMark({size = 38, className = ''}: BrandMarkProps) {
   const radius = Math.round(size * 0.24);
@@ -15,9 +15,9 @@ export function BrandMark({size = 38, className = ''}: BrandMarkProps) {
         width: size,
         height: size,
         borderRadius: radius,
-        background: 'linear-gradient(155deg, #FFD046 0%, #FFB800 58%, #F2A500 100%)',
+        background: 'linear-gradient(155deg, #34D399 0%, #10B981 58%, #059669 100%)',
         boxShadow:
-          'inset 0 2px 3px rgba(255,255,255,0.55), 0 8px 18px -6px rgba(255,184,0,0.55)',
+          'inset 0 2px 3px rgba(255,255,255,0.5), 0 8px 18px -6px rgba(16,185,129,0.52)',
       }}
       className={`inline-flex shrink-0 items-center justify-center ${className}`}
     >
