@@ -1,0 +1,822 @@
+import {useEffect, useState} from 'react';
+import {MotionConfig, motion} from 'motion/react';
+import {ArrowRight, ExternalLink, X, CheckCircle2} from 'lucide-react';
+import {Navbar} from './components/Navbar';
+import {StickerHero} from './components/StickerHero';
+import {FeatureCards} from './components/FeatureCards';
+import {PitchForm} from './components/PitchForm';
+import {AdminPortal} from './components/AdminPortal';
+import {BrandMark} from './components/BrandMark';
+import {
+  createSubmissionRecord,
+  DEFAULT_SITE_SETTINGS,
+  sanitizeExternalUrl,
+  type ProjectSubmission,
+  type SiteSettings,
+  type SubmissionFormInput,
+  type SubmissionStatus,
+} from './lib/portalLogic';
+import {
+  fetchAdminSubmissions,
+  fetchPublicConfig,
+  isValidAppsScriptUrl,
+  postDeleteSubmission,
+  postProjectSubmission,
+  postUpdateSettings,
+  postUpdateSubmission,
+} from './lib/appsScriptClient';
+
+const STORAGE_SUBMISSIONS_KEY = 'embs_60s_submissions_v1';
+const STORAGE_SETTINGS_KEY = 'embs_60s_settings_v1';
+const STORAGE_SCRIPT_URL_KEY = 'embs_60s_script_url_v1';
+
+const PHOTO_FILMING = '/src/assets/images/sticker_photo_filming_1796057887573.jpg';
+
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Drop Your Dossier',
+    body: 'Share your track (ATP or DSGP), on-camera speakers, and a 2-sentence goal right below.',
+  },
+  {
+    num: '02',
+    title: '60s Hook Review',
+    body: 'Our editorial crew helps shape your story into three punchy beats: problem, build, and impact.',
+  },
+  {
+    num: '03',
+    title: '15-Min Campus Shoot',
+    body: 'Bring your prototype or live UI. We handle framing, studio lighting, and crisp lapel audio.',
+  },
+  {
+    num: '04',
+    title: 'Edit & Launch',
+    body: 'Goes live on official IEEE EMBS IIT Instagram & LinkedIn — optionally as a team collab post.',
+  },
+];
+
+export default function App() {
+  const [mode, setMode] = useState<'public' | 'admin'>(() =>
+    window.location.hash === '#admin' ? 'admin' : 'public',
+  );
+
+  const [submissions, setSubmissions] = useState<ProjectSubmission[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_SUBMISSIONS_KEY);
+      return saved ? (JSON.parse(saved) as ProjectSubmission[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [settings, setSettings] = useState<SiteSettings>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_SETTINGS_KEY);
+      return saved
+        ? {...DEFAULT_SITE_SETTINGS, ...(JSON.parse(saved) as Partial<SiteSettings>)}
+        : DEFAULT_SITE_SETTINGS;
+    } catch {
+      return DEFAULT_SITE_SETTINGS;
+    }
+  });
+
+  const [scriptUrl, setScriptUrl] = useState<string>(() => {
+    try {
+      return (
+        localStorage.getItem(STORAGE_SCRIPT_URL_KEY) ||
+        import.meta.env.VITE_APPS_SCRIPT_URL ||
+        ''
+      );
+    } catch {
+      return import.meta.env.VITE_APPS_SCRIPT_URL || '';
+    }
+  });
+
+  const [adminToken, setAdminToken] = useState<string>('');
+  const [syncStatus, setSyncStatus] = useState<string>('');
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [previewItem, setPreviewItem] = useState<ProjectSubmission | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SUBMISSIONS_KEY, JSON.stringify(submissions));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [submissions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    if (!isValidAppsScriptUrl(scriptUrl)) return;
+    let cancelled = false;
+    fetchPublicConfig(scriptUrl)
+      .then((res) => {
+        if (cancelled || !res.ok) return;
+        if (res.settings) setSettings(res.settings);
+        if (Array.isArray(res.featured) && res.featured.length > 0 && submissions.length === 0) {
+          setSubmissions(res.featured);
+        }
+      })
+      .catch(() => {
+        // Keep local fallback
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [scriptUrl]);
+
+  async function handleSubmitDossier(
+    input: SubmissionFormInput,
+  ): Promise<ProjectSubmission> {
+    if (isValidAppsScriptUrl(scriptUrl)) {
+      const response = await postProjectSubmission(scriptUrl, input);
+      if (!response.ok || !response.submission) {
+        throw new Error(response.error || 'Google Sheet rejected the submission.');
+      }
+      setSubmissions((prev) => [response.submission!, ...prev]);
+      return response.submission;
+    }
+
+    const localRecord = createSubmissionRecord(input, submissions);
+    console.log('[IEEE EMBS IIT · 60 Seconds of Science] Dossier Payload:', localRecord);
+    setSubmissions((prev) => [localRecord, ...prev]);
+    return localRecord;
+  }
+
+  async function handleUpdateSettings(next: SiteSettings) {
+    setSettings(next);
+    if (isValidAppsScriptUrl(scriptUrl) && adminToken) {
+      setIsSyncing(true);
+      try {
+        const res = await postUpdateSettings(scriptUrl, adminToken, next);
+        setSyncStatus(
+          res.ok
+            ? 'Site visibility settings synced to Google Sheet.'
+            : `Sheet sync error: ${res.error || 'Check admin token.'}`,
+        );
+      } catch (err) {
+        setSyncStatus(
+          `Sheet sync error: ${err instanceof Error ? err.message : 'Network error'}`,
+        );
+      } finally {
+        setIsSyncing(false);
+      }
+    }
+  }
+
+  async function handleUpdateSubmission(
+    id: string,
+    patch: {status?: SubmissionStatus; featured?: boolean},
+  ) {
+    setSubmissions((prev) =>
+      prev.map((item) => (item.id === id ? {...item, ...patch} : item)),
+    );
+    if (isValidAppsScriptUrl(scriptUrl) && adminToken) {
+      setIsSyncing(true);
+      try {
+        const res = await postUpdateSubmission(scriptUrl, adminToken, id, patch);
+        setSyncStatus(
+          res.ok
+            ? 'Updated dossier saved to Google Sheet.'
+            : `Sheet update error: ${res.error || 'Unauthorized.'}`,
+        );
+      } catch (err) {
+        setSyncStatus(
+          `Sheet update error: ${err instanceof Error ? err.message : 'Network error'}`,
+        );
+      } finally {
+        setIsSyncing(false);
+      }
+    }
+  }
+
+  async function handleDeleteSubmission(id: string) {
+    setSubmissions((prev) => prev.filter((item) => item.id !== id));
+    if (isValidAppsScriptUrl(scriptUrl) && adminToken) {
+      setIsSyncing(true);
+      try {
+        const res = await postDeleteSubmission(scriptUrl, adminToken, id);
+        setSyncStatus(
+          res.ok
+            ? 'Entry removed from Google Sheet.'
+            : `Delete error: ${res.error || 'Unauthorized.'}`,
+        );
+      } catch (err) {
+        setSyncStatus(
+          `Delete error: ${err instanceof Error ? err.message : 'Network error'}`,
+        );
+      } finally {
+        setIsSyncing(false);
+      }
+    }
+  }
+
+  async function handleConnectSheets(url: string, token: string) {
+    setScriptUrl(url);
+    setAdminToken(token);
+    try {
+      if (url) {
+        localStorage.setItem(STORAGE_SCRIPT_URL_KEY, url);
+      } else {
+        localStorage.removeItem(STORAGE_SCRIPT_URL_KEY);
+      }
+    } catch {
+      // Ignore restricted storage
+    }
+
+    if (!url) {
+      setSyncStatus('Disconnected from Google Sheets. Using local browser storage.');
+      return;
+    }
+
+    setIsSyncing(true);
+    setSyncStatus('');
+    try {
+      if (token) {
+        const res = await fetchAdminSubmissions(url, token);
+        if (!res.ok) throw new Error(res.error || 'Could not authenticate admin token.');
+        if (res.settings) setSettings(res.settings);
+        if (Array.isArray(res.submissions)) setSubmissions(res.submissions);
+        setSyncStatus(
+          `Connected! Loaded ${res.submissions?.length ?? 0} submission(s) from Google Sheet.`,
+        );
+      } else {
+        const pub = await fetchPublicConfig(url);
+        if (!pub.ok) throw new Error(pub.error || 'Endpoint returned an error.');
+        if (pub.settings) setSettings(pub.settings);
+        setSyncStatus('Public endpoint connected. Add your Admin Token to load all rows.');
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
+  async function handleRefreshFromSheets() {
+    if (!isValidAppsScriptUrl(scriptUrl)) return;
+    await handleConnectSheets(scriptUrl, adminToken);
+  }
+
+  const featuredSubmissions = submissions.filter((s) => s.featured);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen flex flex-col overflow-x-clip">
+        <Navbar
+          mode={mode}
+          settings={settings}
+          onOpenAdmin={() => {
+            setMode('admin');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          onReturnPublic={() => {
+            setMode('public');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+        />
+
+        {mode === 'admin' ? (
+          <AdminPortal
+            submissions={submissions}
+            settings={settings}
+            scriptUrl={scriptUrl}
+            adminToken={adminToken}
+            syncStatus={syncStatus}
+            isSyncing={isSyncing}
+            onUpdateSettings={handleUpdateSettings}
+            onUpdateSubmission={handleUpdateSubmission}
+            onDeleteSubmission={handleDeleteSubmission}
+            onConnectSheets={handleConnectSheets}
+            onRefreshFromSheets={handleRefreshFromSheets}
+          />
+        ) : (
+          <main className="flex-1">
+            {/* SECTION 1: STICKER-COLLAGE HERO WITH FROSTED IPHONE & QR CARD */}
+            <StickerHero />
+
+            {/* SECTION 2: FOUR CHUNKY 40PX ROUNDED LINK/TRACK CARDS */}
+            <FeatureCards />
+
+            {/* ABOUT THE SERIES (SMOOTH SCROLL FADE-IN) */}
+            <section id="about" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
+                <motion.div
+                  initial={{opacity: 0, y: 26}}
+                  whileInView={{opacity: 1, y: 0}}
+                  viewport={{once: true, amount: 0.25}}
+                  transition={{duration: 0.6, ease: [0.22, 1, 0.36, 1]}}
+                  className="flex flex-col justify-center lg:col-span-6"
+                >
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                    About 60 Seconds of Science
+                  </p>
+                  <h2 className="mt-2.5 text-[32px] font-black leading-[1.08] tracking-tight text-[#1A1200] text-balance sm:text-[40px]">
+                    Real student builds deserve more than a quiet grading folder.
+                  </h2>
+                  <p className="mt-4 text-[16px] font-medium leading-relaxed text-[#1A1200]/65">
+                    Every semester at IIT, ATP and DSGP teams build biosensors, clinical
+                    AI tools, wearables, and software prototypes that solve genuine
+                    problems. <strong className="font-extrabold text-[#1A1200]">IEEE EMBS IIT</strong>{' '}
+                    launched <strong className="font-extrabold text-[#1A1200]">60 Seconds of Science</strong>{' '}
+                    to put your team in front of the camera and introduce your work to the
+                    entire campus, alumni, and industry community.
+                  </p>
+
+                  <ul className="mt-6 space-y-3 text-[15px] font-semibold text-[#1A1200]/80">
+                    {[
+                      'Zero filming stress — our crew brings lighting, lapel mics, and framing.',
+                      'Optional co-authored Instagram & LinkedIn collaboration posts.',
+                      'A sharp 60-second portfolio video you can share on LinkedIn and CVs.',
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-5 w-5 shrink-0 text-[#E5A400]"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+
+                <motion.div
+                  initial={{opacity: 0, y: 26, scale: 0.97}}
+                  whileInView={{opacity: 1, y: 0, scale: 1}}
+                  viewport={{once: true, amount: 0.25}}
+                  transition={{duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1]}}
+                  className="lg:col-span-6"
+                >
+                  <div className="sunny-glass-card flex h-full flex-col overflow-hidden rounded-[40px] p-4">
+                    <div className="relative flex-1 overflow-hidden rounded-[28px]">
+                      <img
+                        src={PHOTO_FILMING}
+                        alt="Sunlit campus studio desk with smartphone creator rig filming a student biomedical prototype"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full min-h-[280px] object-cover"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between px-3 pt-4 pb-1 text-xs font-bold text-[#1A1200]/60">
+                      <span>Campus studio capture · Lighting &amp; audio included</span>
+                      <span className="rounded-full bg-[#FFB800]/20 px-3 py-1 text-[#9A6800]">
+                        60S REEL
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </section>
+
+            {/* HOW IT WORKS (4-STEP SCROLL REVEAL) */}
+            <section
+              id="how-it-works"
+              className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16"
+            >
+              <motion.div
+                initial={{opacity: 0, y: 20}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={{once: true, amount: 0.3}}
+                transition={{duration: 0.55, ease: [0.22, 1, 0.36, 1]}}
+                className="text-center max-w-2xl mx-auto"
+              >
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                  How It Works
+                </p>
+                <h2 className="mt-2 text-[30px] font-black tracking-tight text-[#1A1200] sm:text-[38px]">
+                  Four easy steps to your 60-second spotlight.
+                </h2>
+              </motion.div>
+
+              <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {WORKFLOW_STEPS.map((step, i) => (
+                  <motion.div
+                    key={step.num}
+                    initial={{opacity: 0, y: 26}}
+                    whileInView={{opacity: 1, y: 0}}
+                    viewport={{once: true, amount: 0.25}}
+                    transition={{
+                      duration: 0.52,
+                      delay: i * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="sunny-glass-card rounded-[32px] p-6"
+                  >
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB800] font-mono text-xs font-extrabold text-[#1A1200]">
+                      {step.num}
+                    </span>
+                    <h3 className="mt-4 text-[18px] font-extrabold text-[#1A1200]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#1A1200]/60">
+                      {step.body}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+
+            {/* CONDITIONAL FEATURED ARCHIVE (HIDDEN BY DEFAULT UNTIL TOGGLED ON IN ADMIN) */}
+            {settings.showFeaturedArchive && (
+              <section
+                id="archive"
+                data-testid="featured-archive-section"
+                className="mx-auto max-w-6xl px-5 py-16 sm:px-8"
+              >
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                      Published Spotlight Reels
+                    </p>
+                    <h2 className="mt-1.5 text-[32px] font-black tracking-tight text-[#1A1200] sm:text-[38px]">
+                      Featured Archive
+                    </h2>
+                  </div>
+                  <span className="rounded-full bg-[#FFB800]/18 px-4 py-1.5 text-xs font-extrabold text-[#9A6800] tabular-nums">
+                    {featuredSubmissions.length} featured{' '}
+                    {featuredSubmissions.length === 1 ? 'project' : 'projects'}
+                  </span>
+                </div>
+
+                {featuredSubmissions.length === 0 ? (
+                  <div className="sunny-card mt-8 p-10 text-center">
+                    <p className="text-[20px] font-extrabold text-[#1A1200]">
+                      First season reels are filming now
+                    </p>
+                    <p className="mx-auto mt-2 max-w-md text-[15px] font-medium text-[#1A1200]/60">
+                      Once teams finish filming and reels are marked Featured in the Admin
+                      Portal, they will appear right here.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {featuredSubmissions.map((item, idx) => (
+                      <motion.button
+                        key={item.id}
+                        type="button"
+                        initial={{opacity: 0, y: 22}}
+                        whileInView={{opacity: 1, y: 0}}
+                        viewport={{once: true, amount: 0.2}}
+                        transition={{duration: 0.45, delay: idx * 0.06}}
+                        onClick={() => setPreviewItem(item)}
+                        className="sunny-card feature-card-hover flex flex-col justify-between p-7 text-left cursor-pointer"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between font-mono text-xs font-bold text-[#B57A00]">
+                            <span>{item.dossierCode}</span>
+                            <span className="rounded-full bg-[#1A1200] px-2.5 py-0.5 text-[10px] text-[#FFB800]">
+                              {item.track}
+                            </span>
+                          </div>
+                          <h3 className="mt-3 text-[21px] font-black text-[#1A1200]">
+                            {item.projectName}
+                          </h3>
+                          <p className="mt-1 text-xs font-bold text-[#1A1200]/55">
+                            {item.teamName}
+                          </p>
+                          <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#1A1200]/65">
+                            {item.avenueGoal}
+                          </p>
+                        </div>
+                        <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1A1200]">
+                          <span>Inspect Dossier</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </motion.button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* SUBMISSION SECTION */}
+            <section id="submit" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+                <motion.div
+                  initial={{opacity: 0, y: 24}}
+                  whileInView={{opacity: 1, y: 0}}
+                  viewport={{once: true, amount: 0.25}}
+                  transition={{duration: 0.55, ease: [0.22, 1, 0.36, 1]}}
+                  className="lg:col-span-4 lg:sticky lg:top-24 space-y-4"
+                >
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B57A00]">
+                    Team Registration
+                  </p>
+                  <h2 className="text-[32px] font-black leading-[1.08] tracking-tight text-[#1A1200] text-balance">
+                    Ready for your 60 seconds?
+                  </h2>
+                  <p className="text-[15px] font-medium leading-relaxed text-[#1A1200]/60">
+                    Submitting takes less than two minutes. Drop your team info, on-camera
+                    speaker(s), and what your project solves.
+                  </p>
+
+                  <div className="sunny-card rounded-[28px] p-5 space-y-2.5 text-[13.5px] font-semibold leading-relaxed text-[#1A1200]/70">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#B57A00]">
+                      Quick Checklist
+                    </p>
+                    <p>• Open to all current IIT ATP and DSGP teams.</p>
+                    <p>• Have at least one teammate ready for a 15-min campus shoot.</p>
+                    <p>
+                      • Add Instagram / LinkedIn links if you want a joint collab post.
+                    </p>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={{opacity: 0, y: 28}}
+                  whileInView={{opacity: 1, y: 0}}
+                  viewport={{once: true, amount: 0.15}}
+                  transition={{duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1]}}
+                  className="lg:col-span-8"
+                >
+                  <PitchForm
+                    settings={settings}
+                    isConnectedToSheets={isValidAppsScriptUrl(scriptUrl)}
+                    onSubmitDossier={handleSubmitDossier}
+                  />
+                </motion.div>
+              </div>
+            </section>
+          </main>
+        )}
+
+        {/* Featured Dossier Preview Modal */}
+        {previewItem && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-project-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1200]/35 p-4 backdrop-blur-md"
+            onClick={() => setPreviewItem(null)}
+          >
+            <motion.div
+              initial={{opacity: 0, scale: 0.94, y: 12}}
+              animate={{opacity: 1, scale: 1, y: 0}}
+              transition={{duration: 0.28, ease: [0.22, 1, 0.36, 1]}}
+              className="sunny-glass-card w-full max-w-xl rounded-[36px] bg-[#FFFBF1]/95 p-7 sm:p-9 space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-[#1A1200]/10 pb-4">
+                <div>
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#B57A00]">
+                    {previewItem.dossierCode} · {previewItem.track}
+                  </p>
+                  <h3
+                    id="modal-project-title"
+                    className="mt-1 text-[26px] font-black text-[#1A1200]"
+                  >
+                    {previewItem.projectName}
+                  </h3>
+                  <p className="mt-0.5 text-sm font-bold text-[#1A1200]/60">
+                    Team: {previewItem.teamName}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close dossier preview"
+                  onClick={() => setPreviewItem(null)}
+                  className="rounded-full bg-[#1A1200]/10 p-2 text-[#1A1200] hover:bg-[#FFB800] cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                  Avenue &amp; Project Goal
+                </p>
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-[#1A1200]/80">
+                  {previewItem.avenueGoal}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 border-t border-[#1A1200]/10 pt-4 text-sm">
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                    On-Camera Speaker(s)
+                  </p>
+                  <p className="mt-1 font-bold text-[#1A1200]">{previewItem.speakers}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/45">
+                    Publication Format
+                  </p>
+                  <p className="mt-1 font-bold text-[#1A1200]">
+                    {previewItem.collaboration}
+                  </p>
+                </div>
+              </div>
+
+              {(sanitizeExternalUrl(previewItem.instagram) ||
+                sanitizeExternalUrl(previewItem.linkedin)) && (
+                <div className="flex flex-wrap gap-4 border-t border-[#1A1200]/10 pt-4 text-xs font-extrabold">
+                  {sanitizeExternalUrl(previewItem.instagram) && (
+                    <a
+                      href={sanitizeExternalUrl(previewItem.instagram)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#B57A00] hover:text-[#1A1200]"
+                    >
+                      <span>Instagram</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                  {sanitizeExternalUrl(previewItem.linkedin) && (
+                    <a
+                      href={sanitizeExternalUrl(previewItem.linkedin)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#B57A00] hover:text-[#1A1200]"
+                    >
+                      <span>LinkedIn</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+
+        {/* SECTION 3: FOOTER + GIANT CROPPED FADED PALE-GOLD WORDMARK */}
+        <footer className="relative overflow-hidden border-t border-[#1A1200]/8 pt-16">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+              {/* Left: Logo Lockup + Social Icons + Copyright */}
+              <div className="md:col-span-5 space-y-4">
+                <div className="inline-flex items-center gap-3">
+                  <BrandMark size={38} />
+                  <span className="text-[20px] font-black tracking-tight text-[#1A1200]">
+                    IEEE EMBS IIT
+                  </span>
+                </div>
+                <p className="max-w-xs text-[14px] font-medium leading-relaxed text-[#1A1200]/55">
+                  60 Seconds of Science — spotlighting student biomedical, applied tech,
+                  and data science builds across IIT.
+                </p>
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  {[
+                    {
+                      label: 'Instagram',
+                      href: 'https://instagram.com',
+                      icon: (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      label: 'LinkedIn',
+                      href: 'https://linkedin.com',
+                      icon: (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                          <rect x="2" y="9" width="4" height="12" />
+                          <circle cx="4" cy="4" r="2" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      label: 'YouTube',
+                      href: 'https://youtube.com',
+                      icon: (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <rect x="2.5" y="5" width="19" height="14" rx="4" />
+                          <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+                        </svg>
+                      ),
+                    },
+                  ].map((soc) => (
+                    <a
+                      key={soc.label}
+                      href={soc.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`IEEE EMBS IIT on ${soc.label}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1A1200]/8 text-[#1A1200]/75 transition-colors hover:bg-[#FFB800] hover:text-[#1A1200]"
+                    >
+                      {soc.icon}
+                    </a>
+                  ))}
+                </div>
+
+                <p className="pt-2 text-[13px] font-semibold text-[#1A1200]/42">
+                  © 2026 IEEE EMBS Student Branch Chapter · IIT
+                </p>
+              </div>
+
+              {/* Three Link Columns */}
+              <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+                <div>
+                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Program</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                    <li>
+                      <a href="#about" className="hover:text-[#1A1200] transition-colors">
+                        About Series
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#tracks" className="hover:text-[#1A1200] transition-colors">
+                        ATP Track
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#tracks" className="hover:text-[#1A1200] transition-colors">
+                        DSGP Track
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#how-it-works"
+                        className="hover:text-[#1A1200] transition-colors"
+                      >
+                        How It Works
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Participate</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                    <li>
+                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                        Submit Dossier
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                        Media Collabs
+                      </a>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('admin');
+                          window.scrollTo({top: 0, behavior: 'smooth'});
+                        }}
+                        className="hover:text-[#1A1200] transition-colors cursor-pointer"
+                      >
+                        Admin Portal
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-[14px] font-extrabold text-[#1A1200]">Chapter</h3>
+                  <ul className="mt-3.5 space-y-2.5 text-[14px] font-semibold text-[#1A1200]/55">
+                    <li>
+                      <a
+                        href="#top"
+                        onClick={() => setMode('public')}
+                        className="hover:text-[#1A1200] transition-colors"
+                      >
+                        IEEE EMBS IIT
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#about" className="hover:text-[#1A1200] transition-colors">
+                        Campus Studio
+                      </a>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('admin');
+                          window.scrollTo({top: 0, behavior: 'smooth'});
+                        }}
+                        className="hover:text-[#1A1200] transition-colors cursor-pointer"
+                      >
+                        Google Sheets API
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* GIANT CROPPED FADED PALE-GOLD WORDMARK */}
+          <div className="mt-12 w-full overflow-hidden px-3 text-center -mb-[0.14em]">
+            <p
+              aria-hidden="true"
+              className="footer-wordmark whitespace-nowrap uppercase text-[clamp(1.55rem,7.2vw,7.4rem)]"
+            >
+              60 SECONDS OF SCIENCE
+            </p>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
+  );
+}
