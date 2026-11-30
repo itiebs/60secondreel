@@ -72,6 +72,7 @@ function setupSheets() {
     subSheet.appendRow(SUBMISSION_HEADERS);
     subSheet.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setFontWeight('bold');
     subSheet.setFrozenRows(1);
+    subSheet.getRange('H:H').setNumberFormat('@');
   }
 
   var setSheet = ss.getSheetByName(SETTINGS_SHEET);
@@ -155,9 +156,10 @@ function writeSettings(setSheet, nextSettings) {
 }
 
 function rowToSubmission(row) {
+  var submitted = row[1] instanceof Date ? row[1].toISOString() : String(row[1] || '');
   return {
     id: String(row[0] || ''),
-    submittedAt: String(row[1] || ''),
+    submittedAt: submitted,
     dossierCode: String(row[2] || ''),
     track: String(row[3] || ''),
     teamName: String(row[4] || ''),

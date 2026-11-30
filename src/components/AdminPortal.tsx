@@ -21,7 +21,7 @@ import {
   filterSubmissions,
   sanitizeExternalUrl,
   serializeSubmissionsToCsv,
-  sha256Hex,
+  verifyAdminPassword,
   type ProjectSubmission,
   type ProjectTrack,
   type SiteSettings,
@@ -46,7 +46,7 @@ interface AdminPortalProps {
   onRefreshFromSheets: () => Promise<void>;
 }
 
-const ADMIN_HASH_STORAGE_KEY = 'embs_60s_admin_pass_hash_v1';
+const ADMIN_SESSION_KEY = 'embs_60s_admin_unlocked_v1';
 const STATUS_OPTIONS: SubmissionStatus[] = ['Pending', 'Shortlisted', 'Filmed', 'Published'];
 
 export function AdminPortal({
@@ -62,16 +62,14 @@ export function AdminPortal({
   onConnectSheets,
   onRefreshFromSheets,
 }: AdminPortalProps) {
-  const [storedHash, setStoredHash] = useState<string>(() => {
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(ADMIN_HASH_STORAGE_KEY) || '';
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
     } catch {
-      return '';
+      return false;
     }
   });
-  const [unlocked, setUnlocked] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState('');
-  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
   const [authError, setAuthError] = useState('');
 
   const [activeTab, setActiveTab] = useState<'submissions' | 'sheets'>('submissions');
@@ -97,39 +95,39 @@ export function AdminPortal({
   const selectedSubmission =
     submissions.find((s) => s.id === selectedId) ?? filtered[0] ?? null;
 
-  async function handleClaimPasscode(e: FormEvent) {
-    e.preventDefault();
-    setAuthError('');
-    if (passcodeInput.trim().length < 6) {
-      setAuthError('Choose a passcode of at least 6 characters.');
-      return;
-    }
-    if (passcodeInput !== confirmPasscodeInput) {
-      setAuthError('Passcodes do not match.');
-      return;
-    }
-    const hash = await sha256Hex(`embs-iit-salt::${passcodeInput}`);
-    try {
-      localStorage.setItem(ADMIN_HASH_STORAGE_KEY, hash);
-    } catch {
-      // Ignore restricted storage contexts
-    }
-    setStoredHash(hash);
-    setPasscodeInput('');
-    setConfirmPasscodeInput('');
-    setUnlocked(true);
-  }
-
   async function handleUnlockPasscode(e: FormEvent) {
     e.preventDefault();
     setAuthError('');
-    const hash = await sha256Hex(`embs-iit-salt::${passcodeInput}`);
-    if (hash !== storedHash) {
-      setAuthError('Incorrect admin passcode.');
+    const trimmed = passcodeInput.trim();
+    const ok = await verifyAdminPassword(trimmed);
+    if (!ok) {
+      setAuthError('Incorrect admin password.');
       return;
+    }
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    } catch {
+      // Ignore restricted storage contexts
     }
     setPasscodeInput('');
     setUnlocked(true);
+    if (isValidAppsScriptUrl(scriptUrl) && !adminToken) {
+      setTokenDraft(trimmed);
+      onConnectSheets(scriptUrl, trimmed).catch(() => {
+        // Admin may use a different Apps Script ADMIN_TOKEN
+      });
+    }
+  }
+
+  function handleLockPortal() {
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+    setUnlocked(false);
+    setPasscodeInput('');
+    setAuthError('');
   }
 
   function handleExportCsv() {
@@ -204,110 +202,47 @@ export function AdminPortal({
             <Lock className="h-5.5 w-5.5 stroke-[2.4]" aria-hidden="true" />
           </div>
 
-          {!storedHash ? (
-            <>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#B57A00]">
-                First-Run Chapter Setup
-              </p>
-              <h1 className="mt-1 text-[26px] font-black text-[#1A1200]">
-                Set Your Admin Passcode
-              </h1>
-              <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#1A1200]/65">
-                Create a passcode to protect the IEEE EMBS IIT Admin Portal on this device.
-                When connected to Google Sheets, your script also verifies its own
-                server-side <code className="font-mono font-bold text-[#1A1200]">ADMIN_TOKEN</code>.
-              </p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#B57A00]">
+            IEEE EMBS IIT Committee Access
+          </p>
+          <h1 className="mt-1 text-[26px] font-black text-[#1A1200]">
+            Admin Sign In
+          </h1>
+          <p className="mt-2 text-[14.5px] font-medium text-[#1A1200]/65">
+            Enter your chapter admin password to inspect submissions, toggle public
+            Featured Archive visibility, and manage your Google Sheet backend.
+          </p>
 
-              <form onSubmit={handleClaimPasscode} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="admin-claim-pass"
-                    className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
-                  >
-                    New Admin Passcode
-                  </label>
-                  <input
-                    id="admin-claim-pass"
-                    type="password"
-                    value={passcodeInput}
-                    onChange={(e) => setPasscodeInput(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="sunny-input w-full rounded-[19px] px-4 py-3 text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="admin-claim-confirm"
-                    className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
-                  >
-                    Confirm Passcode
-                  </label>
-                  <input
-                    id="admin-claim-confirm"
-                    type="password"
-                    value={confirmPasscodeInput}
-                    onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                    placeholder="Re-enter passcode"
-                    className="sunny-input w-full rounded-[19px] px-4 py-3 text-sm font-semibold"
-                  />
-                </div>
-                {authError && (
-                  <p role="alert" className="text-xs font-bold text-red-700">
-                    {authError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="w-full min-h-[48px] rounded-[19px] bg-[#1A1200] px-5 py-3 text-sm font-extrabold text-[#FFFBF1] transition-colors hover:bg-[#FFB800] hover:text-[#1A1200] cursor-pointer"
-                >
-                  Save Passcode &amp; Open Admin
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#B57A00]">
-                IEEE EMBS IIT Committee Access
+          <form onSubmit={handleUnlockPasscode} className="mt-6 space-y-4">
+            <div>
+              <label
+                htmlFor="admin-unlock-pass"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
+              >
+                Password
+              </label>
+              <input
+                id="admin-unlock-pass"
+                type="password"
+                autoFocus
+                value={passcodeInput}
+                onChange={(e) => setPasscodeInput(e.target.value)}
+                placeholder="Enter admin password"
+                className="sunny-input w-full rounded-[19px] px-4 py-3 text-sm font-semibold"
+              />
+            </div>
+            {authError && (
+              <p role="alert" className="text-xs font-bold text-red-700">
+                {authError}
               </p>
-              <h1 className="mt-1 text-[26px] font-black text-[#1A1200]">
-                Unlock Admin Portal
-              </h1>
-              <p className="mt-2 text-[14.5px] font-medium text-[#1A1200]/65">
-                Enter your chapter admin passcode to inspect submissions, toggle public
-                Featured Archive visibility, and manage your Google Sheet backend.
-              </p>
-
-              <form onSubmit={handleUnlockPasscode} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="admin-unlock-pass"
-                    className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-[#1A1200]/75"
-                  >
-                    Admin Passcode
-                  </label>
-                  <input
-                    id="admin-unlock-pass"
-                    type="password"
-                    value={passcodeInput}
-                    onChange={(e) => setPasscodeInput(e.target.value)}
-                    placeholder="Enter passcode"
-                    className="sunny-input w-full rounded-[19px] px-4 py-3 text-sm font-semibold"
-                  />
-                </div>
-                {authError && (
-                  <p role="alert" className="text-xs font-bold text-red-700">
-                    {authError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="w-full min-h-[48px] rounded-[19px] bg-[#1A1200] px-5 py-3 text-sm font-extrabold text-[#FFFBF1] transition-colors hover:bg-[#FFB800] hover:text-[#1A1200] cursor-pointer"
-                >
-                  Unlock Admin Portal
-                </button>
-              </form>
-            </>
-          )}
+            )}
+            <button
+              type="submit"
+              className="w-full min-h-[48px] rounded-[19px] bg-[#1A1200] px-5 py-3 text-sm font-extrabold text-[#FFFBF1] transition-colors hover:bg-[#FFB800] hover:text-[#1A1200] cursor-pointer"
+            >
+              Unlock Admin Portal
+            </button>
+          </form>
         </motion.div>
       </main>
     );
@@ -342,38 +277,48 @@ export function AdminPortal({
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Admin sections"
-          className="inline-flex shrink-0 rounded-full bg-[#1A1200]/8 p-1 self-start"
-        >
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          <div
+            role="tablist"
+            aria-label="Admin sections"
+            className="inline-flex shrink-0 rounded-full bg-[#1A1200]/8 p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'submissions'}
+              onClick={() => setActiveTab('submissions')}
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
+                activeTab === 'submissions'
+                  ? 'bg-[#1A1200] text-[#FFFBF1]'
+                  : 'text-[#1A1200]/65 hover:text-[#1A1200]'
+              }`}
+            >
+              <LayoutDashboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Submissions</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'sheets'}
+              onClick={() => setActiveTab('sheets')}
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
+                activeTab === 'sheets'
+                  ? 'bg-[#1A1200] text-[#FFFBF1]'
+                  : 'text-[#1A1200]/65 hover:text-[#1A1200]'
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Google Sheets &amp; Code.gs</span>
+            </button>
+          </div>
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'submissions'}
-            onClick={() => setActiveTab('submissions')}
-            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
-              activeTab === 'submissions'
-                ? 'bg-[#1A1200] text-[#FFFBF1]'
-                : 'text-[#1A1200]/65 hover:text-[#1A1200]'
-            }`}
+            onClick={handleLockPortal}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1200]/8 px-3.5 py-2 text-xs font-extrabold text-[#1A1200]/75 transition-colors hover:bg-[#1A1200]/16 hover:text-[#1A1200] cursor-pointer"
           >
-            <LayoutDashboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Submissions</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'sheets'}
-            onClick={() => setActiveTab('sheets')}
-            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
-              activeTab === 'sheets'
-                ? 'bg-[#1A1200] text-[#FFFBF1]'
-                : 'text-[#1A1200]/65 hover:text-[#1A1200]'
-            }`}
-          >
-            <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Google Sheets &amp; Code.gs</span>
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Lock</span>
           </button>
         </div>
       </div>

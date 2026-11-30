@@ -7,6 +7,7 @@ import {
   sanitizeExternalUrl,
   serializeSubmissionsToCsv,
   validateSubmission,
+  verifyAdminPassword,
   type SubmissionFormInput,
 } from './portalLogic';
 
@@ -135,4 +136,10 @@ test('serializeSubmissionsToCsv escapes quotes and neutralizes spreadsheet formu
   assert.ok(csv.includes('Dossier Code,Submitted At,Track'));
   assert.ok(csv.includes("'=HYPERLINK(\"\"http://evil.example\"\")"));
   assert.ok(csv.includes('"Detects ""arrhythmia"", pauses, and logs clean telemetry."'));
+});
+
+test('verifyAdminPassword validates against override/env and rejects wrong or empty input', async () => {
+  assert.equal(await verifyAdminPassword('sample-pass', 'sample-pass'), true);
+  assert.equal(await verifyAdminPassword('wrong-pass', 'sample-pass'), false);
+  assert.equal(await verifyAdminPassword(''), false);
 });

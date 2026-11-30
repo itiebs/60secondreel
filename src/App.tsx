@@ -1,7 +1,8 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {MotionConfig, motion} from 'motion/react';
 import {ArrowRight, ExternalLink, X, CheckCircle2} from 'lucide-react';
 import {Navbar} from './components/Navbar';
+import {Preloader} from './components/Preloader';
 import {StickerHero} from './components/StickerHero';
 import {FeatureCards} from './components/FeatureCards';
 import {PitchForm} from './components/PitchForm';
@@ -55,10 +56,49 @@ const WORKFLOW_STEPS = [
   },
 ];
 
+function isAdminPath(): boolean {
+  const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/admin';
+}
+
 export default function App() {
   const [mode, setMode] = useState<'public' | 'admin'>(() =>
-    window.location.hash === '#admin' ? 'admin' : 'public',
+    isAdminPath() ? 'admin' : 'public',
   );
+  const [showPreloader, setShowPreloader] = useState<boolean>(() => !isAdminPath());
+  const [heroReady, setHeroReady] = useState<boolean>(() => isAdminPath());
+
+  useEffect(() => {
+    function handlePopState() {
+      const nextAdmin = isAdminPath();
+      setMode(nextAdmin ? 'admin' : 'public');
+      if (nextAdmin) {
+        setShowPreloader(false);
+      } else {
+        setHeroReady(true);
+      }
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleRevealStart = useCallback(() => {
+    setHeroReady(true);
+  }, []);
+
+  const handlePreloaderFinish = useCallback(() => {
+    setShowPreloader(false);
+  }, []);
+
+  const handleReturnPublic = useCallback(() => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+    setMode('public');
+    setShowPreloader(false);
+    setHeroReady(true);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }, []);
 
   const [submissions, setSubmissions] = useState<ProjectSubmission[]>(() => {
     try {
@@ -267,18 +307,17 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {mode === 'public' && showPreloader && (
+        <Preloader
+          onRevealStart={handleRevealStart}
+          onFinish={handlePreloaderFinish}
+        />
+      )}
       <div id="top" className="min-h-screen flex flex-col overflow-x-clip">
         <Navbar
           mode={mode}
           settings={settings}
-          onOpenAdmin={() => {
-            setMode('admin');
-            window.scrollTo({top: 0, behavior: 'smooth'});
-          }}
-          onReturnPublic={() => {
-            setMode('public');
-            window.scrollTo({top: 0, behavior: 'smooth'});
-          }}
+          onReturnPublic={handleReturnPublic}
         />
 
         {mode === 'admin' ? (
@@ -298,7 +337,7 @@ export default function App() {
         ) : (
           <main className="flex-1">
             {/* SECTION 1: STICKER-COLLAGE HERO WITH FROSTED IPHONE & QR CARD */}
-            <StickerHero />
+            <StickerHero ready={heroReady} />
 
             {/* SECTION 2: FOUR CHUNKY 40PX ROUNDED LINK/TRACK CARDS */}
             <FeatureCards />
@@ -756,18 +795,13 @@ export default function App() {
                         Media Collabs
                       </a>
                     </li>
-                    <li>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('admin');
-                          window.scrollTo({top: 0, behavior: 'smooth'});
-                        }}
-                        className="hover:text-[#1A1200] transition-colors cursor-pointer"
-                      >
-                        Admin Portal
-                      </button>
-                    </li>
+                    {settings.showFeaturedArchive && (
+                      <li>
+                        <a href="#archive" className="hover:text-[#1A1200] transition-colors">
+                          Featured Archive
+                        </a>
+                      </li>
+                    )}
                   </ul>
                 </div>
 
@@ -777,7 +811,7 @@ export default function App() {
                     <li>
                       <a
                         href="#top"
-                        onClick={() => setMode('public')}
+                        onClick={() => handleReturnPublic()}
                         className="hover:text-[#1A1200] transition-colors"
                       >
                         IEEE EMBS IIT
@@ -789,16 +823,9 @@ export default function App() {
                       </a>
                     </li>
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('admin');
-                          window.scrollTo({top: 0, behavior: 'smooth'});
-                        }}
-                        className="hover:text-[#1A1200] transition-colors cursor-pointer"
-                      >
-                        Google Sheets API
-                      </button>
+                      <a href="#submit" className="hover:text-[#1A1200] transition-colors">
+                        Team Registration
+                      </a>
                     </li>
                   </ul>
                 </div>

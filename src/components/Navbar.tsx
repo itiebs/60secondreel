@@ -1,16 +1,14 @@
 import {useEffect, useState} from 'react';
-import {Shield} from 'lucide-react';
 import {BrandMark} from './BrandMark';
 import type {SiteSettings} from '../lib/portalLogic';
 
 interface NavbarProps {
   mode: 'public' | 'admin';
   settings: SiteSettings;
-  onOpenAdmin: () => void;
   onReturnPublic: () => void;
 }
 
-export function Navbar({mode, settings, onOpenAdmin, onReturnPublic}: NavbarProps) {
+export function Navbar({mode, settings, onReturnPublic}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -78,14 +76,6 @@ export function Navbar({mode, settings, onOpenAdmin, onReturnPublic}: NavbarProp
                 Featured Archive
               </a>
             )}
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:text-[#1A1200] cursor-pointer"
-            >
-              <Shield className="h-3.5 w-3.5 text-[#D08F00]" aria-hidden="true" />
-              <span>Admin</span>
-            </button>
           </nav>
         ) : (
           <nav
@@ -99,22 +89,12 @@ export function Navbar({mode, settings, onOpenAdmin, onReturnPublic}: NavbarProp
         {/* Right: Soft pill action (38px tall) */}
         <div className="flex items-center gap-2.5 shrink-0">
           {mode === 'public' ? (
-            <>
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="md:hidden inline-flex h-[38px] items-center gap-1.5 rounded-full bg-[#1A1200]/8 px-3.5 text-[13px] font-bold text-[#1A1200] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A1200]/14 cursor-pointer"
-              >
-                <Shield className="h-3.5 w-3.5 text-[#D08F00]" aria-hidden="true" />
-                <span>Admin</span>
-              </button>
-              <a
-                href="#submit"
-                className="inline-flex h-[38px] items-center justify-center rounded-full bg-[#1A1200]/10 px-5 text-[14px] font-bold text-[#1A1200] whitespace-nowrap shrink-0 transition-all hover:bg-[#FFB800] hover:shadow-[0_8px_20px_-6px_rgba(255,184,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
-              >
-                Submit Pitch
-              </a>
-            </>
+            <a
+              href="#submit"
+              className="inline-flex h-[38px] items-center justify-center rounded-full bg-[#1A1200]/10 px-5 text-[14px] font-bold text-[#1A1200] whitespace-nowrap shrink-0 transition-all hover:bg-[#FFB800] hover:shadow-[0_8px_20px_-6px_rgba(255,184,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
+            >
+              Submit Pitch
+            </a>
           ) : (
             <button
               type="button"

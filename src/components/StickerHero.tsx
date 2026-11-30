@@ -114,7 +114,7 @@ function QrMatrixSvg() {
   );
 }
 
-export function StickerHero() {
+export function StickerHero({ready = true}: {ready?: boolean}) {
   const [parallax, setParallax] = useState({x: 0, y: 0});
   const [qrHovered, setQrHovered] = useState(false);
 
@@ -146,8 +146,12 @@ export function StickerHero() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* CENTERPIECE STICKER COLLAGE + FROSTED IPHONE + QR CARD */}
         <motion.div
-          initial={{opacity: 0, y: 24, scale: 0.97}}
-          animate={{opacity: 1, y: 0, scale: 1}}
+          initial={{opacity: 0, y: 18, scale: 0.88}}
+          animate={
+            ready
+              ? {opacity: 1, y: 0, scale: 1}
+              : {opacity: 0, y: 18, scale: 0.88}
+          }
           transition={{duration: 0.72, ease: [0.22, 1, 0.36, 1]}}
           className="relative mx-auto flex h-[390px] w-full max-w-[920px] items-center justify-center sm:h-[455px]"
         >
@@ -390,9 +394,9 @@ export function StickerHero() {
 
         {/* --- BELOW THE PHONE: LARGE LOGO LOCKUP + TAGLINE + CTA + CHEVRON --- */}
         <motion.div
-          initial={{opacity: 0, y: 20}}
-          animate={{opacity: 1, y: 0}}
-          transition={{duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1]}}
+          initial={{opacity: 0, y: 22}}
+          animate={ready ? {opacity: 1, y: 0} : {opacity: 0, y: 22}}
+          transition={{duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1]}}
           className="mt-4 flex flex-col items-center text-center sm:mt-6"
         >
           <div className="inline-flex items-center gap-3.5">
