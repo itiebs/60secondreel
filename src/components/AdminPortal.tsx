@@ -76,6 +76,7 @@ export function AdminPortal({
   const [query, setQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState<'ALL' | ProjectTrack>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | SubmissionStatus>('ALL');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(
     submissions[0]?.id ?? null,
   );
@@ -90,7 +91,7 @@ export function AdminPortal({
     query,
     track: trackFilter,
     status: statusFilter,
-  });
+  }).filter((item) => (!featuredOnly ? true : item.featured));
 
   const selectedSubmission =
     submissions.find((s) => s.id === selectedId) ?? filtered[0] ?? null;
@@ -334,18 +335,18 @@ export function AdminPortal({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-[17px] font-extrabold text-[#071F15]">
-                    Show Featured Archive on Public Site
+                    Featured Page Visible
                   </h2>
                   <p className="mt-1 text-[13px] font-medium leading-relaxed text-[#071F15]/60">
-                    Off by default while no teams have registered yet. Switch ON once you
-                    mark approved projects as Featured below.
+                    Hidden by default. Switch ON only when you are ready to show
+                    Featured Projects publicly (and enable the `/featured` page) from admin.
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={settings.showFeaturedArchive}
-                  aria-label="Show Featured Archive on Public Site"
+                  aria-label="Featured Page Visible"
                   onClick={() =>
                     void onUpdateSettings({
                       ...settings,
@@ -481,6 +482,20 @@ export function AdminPortal({
                   </option>
                 ))}
               </select>
+
+              <button
+                type="button"
+                aria-pressed={featuredOnly}
+                onClick={() => setFeaturedOnly((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
+                  featuredOnly
+                    ? 'bg-[#10B981] text-[#071F15]'
+                    : 'bg-[#071F15]/8 text-[#071F15]/70 hover:bg-[#071F15]/14'
+                }`}
+              >
+                <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Featured Only</span>
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -742,6 +757,52 @@ export function AdminPortal({
                           {selectedSubmission.consent ? 'Confirmed' : 'Missing'}
                         </dd>
                       </div>
+                    </div>
+
+                    <div>
+                      <dt className="text-[11px] font-extrabold uppercase tracking-wider text-[#071F15]/50">
+                        Project Landing Page
+                      </dt>
+                      <dd className="mt-1 flex items-center justify-between gap-2 text-xs font-bold">
+                        {sanitizeExternalUrl(selectedSubmission.landingPage) ? (
+                          <>
+                            <a
+                              href={sanitizeExternalUrl(selectedSubmission.landingPage)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 truncate text-[#047857] underline hover:text-[#071F15]"
+                            >
+                              <span className="truncate">
+                                {sanitizeExternalUrl(selectedSubmission.landingPage)}
+                              </span>
+                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleCopyValue(
+                                  'landingPage',
+                                  sanitizeExternalUrl(selectedSubmission.landingPage)!,
+                                )
+                              }
+                              className="inline-flex shrink-0 items-center gap-1 text-[#047857] hover:text-[#071F15] cursor-pointer"
+                            >
+                              {copiedField === 'landingPage' ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              <span>
+                                {copiedField === 'landingPage' ? 'Copied' : 'Copy'}
+                              </span>
+                            </button>
+                          </>
+                        ) : (
+                          <span className="font-medium text-[#071F15]/45">
+                            No landing page provided
+                          </span>
+                        )}
+                      </dd>
                     </div>
 
                     <div>

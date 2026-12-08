@@ -6,6 +6,7 @@ export interface SubmissionFormInput {
   track: string;
   teamName: string;
   projectName: string;
+  landingPage: string;
   contactName: string;
   contactWhatsapp: string;
   contactEmail: string;
@@ -24,6 +25,7 @@ export interface ProjectSubmission {
   track: ProjectTrack;
   teamName: string;
   projectName: string;
+  landingPage: string;
   contactName: string;
   contactWhatsapp: string;
   contactEmail: string;
@@ -84,6 +86,10 @@ export function validateSubmission(data: SubmissionFormInput): ValidationResult 
 
   if (!data.projectName.trim()) {
     errors.projectName = 'Enter your project title.';
+  }
+
+  if (!data.landingPage.trim() || !sanitizeExternalUrl(data.landingPage)) {
+    errors.landingPage = 'Enter a valid project landing page URL (e.g. https://...).';
   }
 
   if (!data.contactName.trim()) {
@@ -155,6 +161,7 @@ export function createSubmissionRecord(
     track,
     teamName: data.teamName.trim(),
     projectName: data.projectName.trim(),
+    landingPage: sanitizeExternalUrl(data.landingPage) ?? data.landingPage.trim(),
     contactName: data.contactName.trim(),
     contactWhatsapp: data.contactWhatsapp.trim(),
     contactEmail: data.contactEmail.trim(),
@@ -192,6 +199,7 @@ export function filterSubmissions(
       item.dossierCode,
       item.teamName,
       item.projectName,
+      item.landingPage,
       item.contactName,
       item.contactEmail,
       item.speakers,
@@ -219,6 +227,7 @@ export function serializeSubmissionsToCsv(submissions: ProjectSubmission[]): str
     'Track',
     'Team Name',
     'Project Name',
+    'Landing Page',
     'Contact Name',
     'WhatsApp',
     'Email',
@@ -239,6 +248,7 @@ export function serializeSubmissionsToCsv(submissions: ProjectSubmission[]): str
       s.track,
       s.teamName,
       s.projectName,
+      s.landingPage,
       s.contactName,
       s.contactWhatsapp,
       s.contactEmail,
@@ -364,7 +374,7 @@ var SUBMISSION_HEADERS = [
   'ID', 'Submitted At', 'Dossier Code', 'Track', 'Team Name', 'Project Name',
   'Contact Name', 'WhatsApp', 'Email', 'On-Camera Speakers', 'Instagram',
   'LinkedIn', 'Avenue & Goal', 'Media Collaboration', 'Publicity Consent',
-  'Status', 'Featured'
+  'Status', 'Featured', 'Landing Page'
 ];
 
 function setupSheets() {
@@ -375,6 +385,8 @@ function setupSheets() {
     subSheet.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setFontWeight('bold');
     subSheet.setFrozenRows(1);
     subSheet.getRange('H:H').setNumberFormat('@');
+  } else if (subSheet.getLastColumn() < SUBMISSION_HEADERS.length) {
+    subSheet.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setValues([SUBMISSION_HEADERS]).setFontWeight('bold');
   }
   var setSheet = ss.getSheetByName(SETTINGS_SHEET) || ss.insertSheet(SETTINGS_SHEET);
   if (setSheet.getLastRow() === 0) {
@@ -455,7 +467,8 @@ function rowToSubmission(row) {
     collaboration: String(row[13] || ''),
     consent: String(row[14]).toLowerCase() === 'true',
     status: String(row[15] || 'Pending'),
-    featured: String(row[16]).toLowerCase() === 'true'
+    featured: String(row[16]).toLowerCase() === 'true',
+    landingPage: String(row[17] || '')
   };
 }
 
@@ -487,9 +500,10 @@ function doGet(e) {
               return {
                 id: item.id, dossierCode: item.dossierCode, track: item.track,
                 teamName: item.teamName, projectName: item.projectName,
-                speakers: item.speakers, avenueGoal: item.avenueGoal,
-                collaboration: item.collaboration, instagram: item.instagram,
-                linkedin: item.linkedin, status: item.status
+                landingPage: item.landingPage, speakers: item.speakers,
+                avenueGoal: item.avenueGoal, collaboration: item.collaboration,
+                instagram: item.instagram, linkedin: item.linkedin,
+                status: item.status, featured: true
               };
             })
         : [];
@@ -531,7 +545,7 @@ function doPost(e) {
       if (track !== 'ATP' && track !== 'DSGP') {
         return jsonResponse({ ok: false, error: 'Track must be ATP or DSGP.' });
       }
-      if (!data.teamName || !data.projectName || !data.contactName || !data.contactEmail ||
+      if (!data.teamName || !data.projectName || !data.landingPage || !data.contactName || !data.contactEmail ||
           !data.contactWhatsapp || !data.speakers || !data.avenueGoal || !data.collaboration || !data.consent) {
         return jsonResponse({ ok: false, error: 'Missing required fields.' });
       }
@@ -554,7 +568,8 @@ function doPost(e) {
         safeCell(data.collaboration),
         'true',
         'Pending',
-        'false'
+        'false',
+        safeCell(data.landingPage)
       ];
       sheets.subSheet.appendRow(row);
       return jsonResponse({ ok: true, submission: rowToSubmission(row) });

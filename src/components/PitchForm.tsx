@@ -1,7 +1,8 @@
 import {useState, type FormEvent} from 'react';
 import {motion} from 'motion/react';
-import {Check, ArrowRight, RotateCcw, Lock, Loader2} from 'lucide-react';
+import {Check, ArrowRight, RotateCcw, Lock, Loader2, ExternalLink} from 'lucide-react';
 import {
+  sanitizeExternalUrl,
   validateSubmission,
   type ProjectSubmission,
   type SiteSettings,
@@ -18,6 +19,7 @@ const INITIAL_FORM: SubmissionFormInput = {
   track: '',
   teamName: '',
   projectName: '',
+  landingPage: '',
   contactName: '',
   contactWhatsapp: '',
   contactEmail: '',
@@ -169,6 +171,24 @@ export function PitchForm({
               {ticket.collaboration}
             </dd>
           </div>
+          {sanitizeExternalUrl(ticket.landingPage) && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs font-bold uppercase tracking-wider text-[#071F15]/45">
+                Project Landing Page
+              </dt>
+              <dd className="mt-1">
+                <a
+                  href={sanitizeExternalUrl(ticket.landingPage)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-[#047857] underline hover:text-[#071F15] break-all"
+                >
+                  <span>{sanitizeExternalUrl(ticket.landingPage)}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div className="mt-6">
@@ -329,7 +349,37 @@ export function PitchForm({
         </div>
       </div>
 
-      {/* 4. Primary Contact Person (3-part row) */}
+      {/* 4. Mandatory Project Landing Page */}
+      <div>
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <label
+            htmlFor="field-landingPage"
+            className="text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75"
+          >
+            Project Landing Page URL <span className="text-[#059669]">*</span>
+          </label>
+          <span className="text-xs font-semibold text-[#047857]">Required</span>
+        </div>
+        <input
+          id="field-landingPage"
+          type="url"
+          required
+          value={form.landingPage}
+          onChange={(e) => updateField('landingPage', e.target.value)}
+          placeholder="https://yourproject.vercel.app or live demo site"
+          aria-invalid={Boolean(errors.landingPage)}
+          className={`sunny-input w-full rounded-[19px] px-4 py-3 text-[15px] font-semibold ${
+            errors.landingPage ? 'sunny-input-error' : ''
+          }`}
+        />
+        {errors.landingPage && (
+          <p role="alert" className="mt-1.5 text-xs font-bold text-red-700">
+            {errors.landingPage}
+          </p>
+        )}
+      </div>
+
+      {/* 5. Primary Contact Person (3-part row) */}
       <fieldset>
         <legend className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#071F15]/75">
           Primary Contact Person <span className="text-[#059669]">*</span>

@@ -1,18 +1,18 @@
 import {useCallback, useEffect, useState} from 'react';
 import {MotionConfig, motion} from 'motion/react';
-import {ArrowRight, ExternalLink, X, CheckCircle2} from 'lucide-react';
+import {ArrowRight, ExternalLink, X, CheckCircle2, Globe} from 'lucide-react';
 import {Navbar} from './components/Navbar';
 import {Preloader} from './components/Preloader';
 import {StickerHero} from './components/StickerHero';
 import {FeatureCards} from './components/FeatureCards';
 import {PitchForm} from './components/PitchForm';
 import {AdminPortal} from './components/AdminPortal';
-import {BrandMark} from './components/BrandMark';
 import {
   createSubmissionRecord,
   DEFAULT_SITE_SETTINGS,
   sanitizeExternalUrl,
   type ProjectSubmission,
+  type ProjectTrack,
   type SiteSettings,
   type SubmissionFormInput,
   type SubmissionStatus,
@@ -56,23 +56,29 @@ const WORKFLOW_STEPS = [
   },
 ];
 
-function isAdminPath(): boolean {
+type RouteMode = 'public' | 'featured' | 'admin';
+
+function resolveRouteMode(): RouteMode {
   const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
-  return normalized === '/admin';
+  if (normalized === '/admin') return 'admin';
+  if (normalized === '/featured') return 'featured';
+  return 'public';
 }
 
 export default function App() {
-  const [mode, setMode] = useState<'public' | 'admin'>(() =>
-    isAdminPath() ? 'admin' : 'public',
+  const [routeMode, setRouteMode] = useState<RouteMode>(() => resolveRouteMode());
+  const [showPreloader, setShowPreloader] = useState<boolean>(
+    () => resolveRouteMode() === 'public',
   );
-  const [showPreloader, setShowPreloader] = useState<boolean>(() => !isAdminPath());
-  const [heroReady, setHeroReady] = useState<boolean>(() => isAdminPath());
+  const [heroReady, setHeroReady] = useState<boolean>(
+    () => resolveRouteMode() !== 'public',
+  );
 
   useEffect(() => {
     function handlePopState() {
-      const nextAdmin = isAdminPath();
-      setMode(nextAdmin ? 'admin' : 'public');
-      if (nextAdmin) {
+      const next = resolveRouteMode();
+      setRouteMode(next);
+      if (next !== 'public') {
         setShowPreloader(false);
       } else {
         setHeroReady(true);
@@ -94,9 +100,18 @@ export default function App() {
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', '/');
     }
-    setMode('public');
+    setRouteMode('public');
     setShowPreloader(false);
     setHeroReady(true);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }, []);
+
+  const handleOpenFeatured = useCallback(() => {
+    if (window.location.pathname !== '/featured') {
+      window.history.pushState({}, '', '/featured');
+    }
+    setRouteMode('featured');
+    setShowPreloader(false);
     window.scrollTo({top: 0, behavior: 'smooth'});
   }, []);
 
@@ -133,6 +148,8 @@ export default function App() {
   });
 
   const [adminToken, setAdminToken] = useState<string>('');
+  const [publicFeatured, setPublicFeatured] = useState<ProjectSubmission[]>([]);
+  const [featuredTrackFilter, setFeaturedTrackFilter] = useState<'ALL' | ProjectTrack>('ALL');
   const [syncStatus, setSyncStatus] = useState<string>('');
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [previewItem, setPreviewItem] = useState<ProjectSubmission | null>(null);
@@ -160,8 +177,10 @@ export default function App() {
       .then((res) => {
         if (cancelled || !res.ok) return;
         if (res.settings) setSettings(res.settings);
-        if (Array.isArray(res.featured) && res.featured.length > 0 && submissions.length === 0) {
-          setSubmissions(res.featured);
+        if (Array.isArray(res.featured)) {
+          setPublicFeatured(
+            res.featured.map((item) => ({...item, featured: true})),
+          );
         }
       })
       .catch(() => {
@@ -303,11 +322,27 @@ export default function App() {
     await handleConnectSheets(scriptUrl, adminToken);
   }
 
-  const featuredSubmissions = submissions.filter((s) => s.featured);
+  const featuredFromSubmissions = submissions.filter((s) => s.featured);
+  const featuredSubmissions = adminToken
+    ? featuredFromSubmissions
+    : (() => {
+        const merged = new Map<string, ProjectSubmission>();
+        for (const item of publicFeatured) merged.set(item.id, item);
+        for (const item of featuredFromSubmissions) merged.set(item.id, item);
+        return Array.from(merged.values());
+      })();
+
+  const activeMode: RouteMode =
+    routeMode === 'featured' && !settings.showFeaturedArchive ? 'public' : routeMode;
+
+  const filteredFeatured =
+    featuredTrackFilter === 'ALL'
+      ? featuredSubmissions
+      : featuredSubmissions.filter((item) => item.track === featuredTrackFilter);
 
   return (
     <MotionConfig reducedMotion="user">
-      {mode === 'public' && showPreloader && (
+      {activeMode === 'public' && showPreloader && (
         <Preloader
           onRevealStart={handleRevealStart}
           onFinish={handlePreloaderFinish}
@@ -315,12 +350,13 @@ export default function App() {
       )}
       <div id="top" className="min-h-screen flex flex-col overflow-x-clip">
         <Navbar
-          mode={mode}
+          mode={activeMode}
           settings={settings}
+          onOpenFeatured={handleOpenFeatured}
           onReturnPublic={handleReturnPublic}
         />
 
-        {mode === 'admin' ? (
+        {activeMode === 'admin' ? (
           <AdminPortal
             submissions={submissions}
             settings={settings}
@@ -334,6 +370,106 @@ export default function App() {
             onConnectSheets={handleConnectSheets}
             onRefreshFromSheets={handleRefreshFromSheets}
           />
+        ) : activeMode === 'featured' ? (
+          <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#047857]">
+                  60 Seconds of Science · Official Showcase
+                </p>
+                <h1 className="mt-1.5 text-[34px] font-black tracking-tight text-[#071F15] sm:text-[44px]">
+                  Featured Projects
+                </h1>
+                <p className="mt-2 max-w-2xl text-[15px] font-medium leading-relaxed text-[#071F15]/65">
+                  Explore student builds selected by IEEE EMBS IIT, watch their story, and
+                  visit each project&apos;s live landing page.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(['ALL', 'ATP', 'DSGP'] as const).map((tr) => (
+                  <button
+                    key={tr}
+                    type="button"
+                    onClick={() => setFeaturedTrackFilter(tr)}
+                    className={`rounded-full px-4 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
+                      featuredTrackFilter === tr
+                        ? 'bg-[#071F15] text-[#F4FBF7]'
+                        : 'bg-[#071F15]/10 text-[#071F15]/75 hover:bg-[#10B981]/30'
+                    }`}
+                  >
+                    {tr === 'ALL' ? 'All Tracks' : tr}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredFeatured.length === 0 ? (
+              <div className="sunny-card mt-10 p-10 text-center">
+                <p className="text-[20px] font-extrabold text-[#071F15]">
+                  No featured projects published yet
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-[15px] font-medium text-[#071F15]/60">
+                  Featured builds marked in the Admin Portal will appear here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredFeatured.map((item, idx) => {
+                  const lp = sanitizeExternalUrl(item.landingPage);
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={{opacity: 0, y: 22}}
+                      animate={{opacity: 1, y: 0}}
+                      transition={{duration: 0.45, delay: idx * 0.05}}
+                      className="sunny-card feature-card-hover flex flex-col justify-between p-7 text-left"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between font-mono text-xs font-bold text-[#047857]">
+                          <span>{item.dossierCode}</span>
+                          <span className="rounded-full bg-[#071F15] px-2.5 py-0.5 text-[10px] text-[#34D399]">
+                            {item.track}
+                          </span>
+                        </div>
+                        <h2 className="mt-3 text-[21px] font-black text-[#071F15]">
+                          {item.projectName}
+                        </h2>
+                        <p className="mt-1 text-xs font-bold text-[#071F15]/55">
+                          {item.teamName}
+                        </p>
+                        <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#071F15]/65">
+                          {item.avenueGoal}
+                        </p>
+                      </div>
+
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#071F15]/8 pt-4">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewItem(item)}
+                          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#071F15] hover:text-[#047857] cursor-pointer"
+                        >
+                          <span>Inspect Dossier</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        {lp && (
+                          <a
+                            href={lp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#10B981] px-3 py-1.5 text-[11px] font-extrabold text-[#071F15] transition-colors hover:bg-[#0EA572]"
+                          >
+                            <Globe className="h-3 w-3" aria-hidden="true" />
+                            <span>Landing Page</span>
+                          </a>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
         ) : (
           <main className="flex-1">
             {/* SECTION 1: STICKER-COLLAGE HERO WITH FROSTED IPHONE & QR CARD */}
@@ -475,10 +611,20 @@ export default function App() {
                       Featured Archive
                     </h2>
                   </div>
-                  <span className="rounded-full bg-[#10B981]/18 px-4 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums">
-                    {featuredSubmissions.length} featured{' '}
-                    {featuredSubmissions.length === 1 ? 'project' : 'projects'}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="rounded-full bg-[#10B981]/18 px-4 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums">
+                      {featuredSubmissions.length} featured{' '}
+                      {featuredSubmissions.length === 1 ? 'project' : 'projects'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleOpenFeatured}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#071F15] px-4 py-1.5 text-xs font-extrabold text-[#F4FBF7] transition-colors hover:bg-[#10B981] hover:text-[#071F15] cursor-pointer"
+                    >
+                      <span>Open Featured Page</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {featuredSubmissions.length === 0 ? (
@@ -493,40 +639,58 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredSubmissions.map((item, idx) => (
-                      <motion.button
-                        key={item.id}
-                        type="button"
-                        initial={{opacity: 0, y: 22}}
-                        whileInView={{opacity: 1, y: 0}}
-                        viewport={{once: true, amount: 0.2}}
-                        transition={{duration: 0.45, delay: idx * 0.06}}
-                        onClick={() => setPreviewItem(item)}
-                        className="sunny-card feature-card-hover flex flex-col justify-between p-7 text-left cursor-pointer"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between font-mono text-xs font-bold text-[#047857]">
-                            <span>{item.dossierCode}</span>
-                            <span className="rounded-full bg-[#071F15] px-2.5 py-0.5 text-[10px] text-[#34D399]">
-                              {item.track}
-                            </span>
+                    {featuredSubmissions.map((item, idx) => {
+                      const lp = sanitizeExternalUrl(item.landingPage);
+                      return (
+                        <motion.div
+                          key={item.id}
+                          initial={{opacity: 0, y: 22}}
+                          whileInView={{opacity: 1, y: 0}}
+                          viewport={{once: true, amount: 0.2}}
+                          transition={{duration: 0.45, delay: idx * 0.06}}
+                          className="sunny-card feature-card-hover flex flex-col justify-between p-7 text-left"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between font-mono text-xs font-bold text-[#047857]">
+                              <span>{item.dossierCode}</span>
+                              <span className="rounded-full bg-[#071F15] px-2.5 py-0.5 text-[10px] text-[#34D399]">
+                                {item.track}
+                              </span>
+                            </div>
+                            <h3 className="mt-3 text-[21px] font-black text-[#071F15]">
+                              {item.projectName}
+                            </h3>
+                            <p className="mt-1 text-xs font-bold text-[#071F15]/55">
+                              {item.teamName}
+                            </p>
+                            <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#071F15]/65">
+                              {item.avenueGoal}
+                            </p>
                           </div>
-                          <h3 className="mt-3 text-[21px] font-black text-[#071F15]">
-                            {item.projectName}
-                          </h3>
-                          <p className="mt-1 text-xs font-bold text-[#071F15]/55">
-                            {item.teamName}
-                          </p>
-                          <p className="mt-3 line-clamp-3 text-[14.5px] font-medium leading-relaxed text-[#071F15]/65">
-                            {item.avenueGoal}
-                          </p>
-                        </div>
-                        <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#071F15]">
-                          <span>Inspect Dossier</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                      </motion.button>
-                    ))}
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#071F15]/8 pt-4">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewItem(item)}
+                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#071F15] hover:text-[#047857] cursor-pointer"
+                            >
+                              <span>Inspect Dossier</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            {lp && (
+                              <a
+                                href={lp}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#10B981] px-3 py-1 text-[11px] font-extrabold text-[#071F15] transition-colors hover:bg-[#0EA572]"
+                              >
+                                <Globe className="h-3 w-3" aria-hidden="true" />
+                                <span>Landing Page</span>
+                              </a>
+                            )}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 )}
               </section>
@@ -558,6 +722,7 @@ export default function App() {
                       Quick Checklist
                     </p>
                     <p>• Open to all current IIT ATP and DSGP teams.</p>
+                    <p>• Have your project landing page URL ready (mandatory).</p>
                     <p>• Have at least one teammate ready for a 15-min campus shoot.</p>
                     <p>
                       • Add Instagram / LinkedIn links if you want a joint collab post.
@@ -650,9 +815,22 @@ export default function App() {
                 </div>
               </div>
 
-              {(sanitizeExternalUrl(previewItem.instagram) ||
+              {(sanitizeExternalUrl(previewItem.landingPage) ||
+                sanitizeExternalUrl(previewItem.instagram) ||
                 sanitizeExternalUrl(previewItem.linkedin)) && (
-                <div className="flex flex-wrap gap-4 border-t border-[#071F15]/10 pt-4 text-xs font-extrabold">
+                <div className="flex flex-wrap items-center gap-4 border-t border-[#071F15]/10 pt-4 text-xs font-extrabold">
+                  {sanitizeExternalUrl(previewItem.landingPage) && (
+                    <a
+                      href={sanitizeExternalUrl(previewItem.landingPage)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981] px-4 py-2 text-[#071F15] transition-colors hover:bg-[#0EA572]"
+                    >
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Visit Landing Page</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                   {sanitizeExternalUrl(previewItem.instagram) && (
                     <a
                       href={sanitizeExternalUrl(previewItem.instagram)!}
@@ -812,8 +990,15 @@ export default function App() {
                     </li>
                     {settings.showFeaturedArchive && (
                       <li>
-                        <a href="/#archive" className="hover:text-[#071F15] transition-colors">
-                          Featured Archive
+                        <a
+                          href="/featured"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenFeatured();
+                          }}
+                          className="hover:text-[#071F15] transition-colors"
+                        >
+                          Featured Projects
                         </a>
                       </li>
                     )}

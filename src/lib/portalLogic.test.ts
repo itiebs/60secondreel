@@ -15,6 +15,7 @@ const VALID_INPUT: SubmissionFormInput = {
   track: 'ATP',
   teamName: 'PulseGrid IIT',
   projectName: 'NeuroStride Gait Sensor',
+  landingPage: 'pulsegrid.vercel.app',
   contactName: 'Kavi Perera',
   contactWhatsapp: '+94 77 555 0199',
   contactEmail: 'kavi@iit.ac.lk',
@@ -51,6 +52,7 @@ test('validateSubmission catches all empty required fields and accepts valid inp
     track: '',
     teamName: '',
     projectName: '',
+    landingPage: '',
     contactName: '',
     contactWhatsapp: '',
     contactEmail: '',
@@ -67,6 +69,7 @@ test('validateSubmission catches all empty required fields and accepts valid inp
     'track',
     'teamName',
     'projectName',
+    'landingPage',
     'contactName',
     'contactWhatsapp',
     'contactEmail',
@@ -88,6 +91,7 @@ test('createSubmissionRecord generates sequential dossier codes and defaults to 
   assert.equal(first.dossierCode, 'ATP-001');
   assert.equal(first.status, 'Pending');
   assert.equal(first.featured, false);
+  assert.equal(first.landingPage, 'https://pulsegrid.vercel.app/');
   assert.equal(first.linkedin, 'https://linkedin.com/in/pulsegrid');
 
   const second = createSubmissionRecord(

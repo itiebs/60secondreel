@@ -55,7 +55,8 @@ var SUBMISSION_HEADERS = [
   'Media Collaboration',
   'Publicity Consent',
   'Status',
-  'Featured'
+  'Featured',
+  'Landing Page'
 ];
 
 /**
@@ -73,6 +74,8 @@ function setupSheets() {
     subSheet.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setFontWeight('bold');
     subSheet.setFrozenRows(1);
     subSheet.getRange('H:H').setNumberFormat('@');
+  } else if (subSheet.getLastColumn() < SUBMISSION_HEADERS.length) {
+    subSheet.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setValues([SUBMISSION_HEADERS]).setFontWeight('bold');
   }
 
   var setSheet = ss.getSheetByName(SETTINGS_SHEET);
@@ -174,7 +177,8 @@ function rowToSubmission(row) {
     collaboration: String(row[13] || ''),
     consent: String(row[14]).toLowerCase() === 'true',
     status: String(row[15] || 'Pending'),
-    featured: String(row[16]).toLowerCase() === 'true'
+    featured: String(row[16]).toLowerCase() === 'true',
+    landingPage: String(row[17] || '')
   };
 }
 
@@ -223,12 +227,14 @@ function doGet(e) {
               track: item.track,
               teamName: item.teamName,
               projectName: item.projectName,
+              landingPage: item.landingPage,
               speakers: item.speakers,
               avenueGoal: item.avenueGoal,
               collaboration: item.collaboration,
               instagram: item.instagram,
               linkedin: item.linkedin,
-              status: item.status
+              status: item.status,
+              featured: true
             };
           });
       }
@@ -279,7 +285,7 @@ function doPost(e) {
       if (track !== 'ATP' && track !== 'DSGP') {
         return jsonResponse({ ok: false, error: 'Track must be ATP or DSGP.' });
       }
-      if (!data.teamName || !data.projectName || !data.contactName || !data.contactEmail || !data.contactWhatsapp || !data.speakers || !data.avenueGoal || !data.collaboration || !data.consent) {
+      if (!data.teamName || !data.projectName || !data.landingPage || !data.contactName || !data.contactEmail || !data.contactWhatsapp || !data.speakers || !data.avenueGoal || !data.collaboration || !data.consent) {
         return jsonResponse({ ok: false, error: 'Missing one or more required fields.' });
       }
 
@@ -305,7 +311,8 @@ function doPost(e) {
         safeCell(data.collaboration),
         'true',
         'Pending',
-        'false'
+        'false',
+        safeCell(data.landingPage)
       ];
 
       sheets.subSheet.appendRow(newRow);
